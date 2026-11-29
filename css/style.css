@@ -1,0 +1,1042 @@
+@font-face {
+  font-family: "Marcellus";
+  src: url("../assets/fonts/marcellus.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("../assets/fonts/inter-tight.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("../assets/fonts/bodoni-moda-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../assets/fonts/instrument-serif.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --deep: #06191b;      /* fundo da abertura, tirado da sombra do mar */
+  --cream: #fff0d2;     /* letras da abertura e logo */
+  --paper: #fbf8f1;     /* textos e botões */
+  --ink: #23302f;
+  --sand: #f3f0e9;      /* fundo dos apartamentos */
+  --line: #d9d5ca;
+  --marble: #cdcac3;    /* cor média da pedra, usada até o mármore carregar */
+
+  --gutter: clamp(20px, 2.7vw, 56px);
+  --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --display: "Instrument Serif", "Times New Roman", serif;
+  --script: "Bodoni Moda", "Didot", Georgia, serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--deep);
+  scrollbar-gutter: stable; /* a barra de rolagem não empurra a página quando a abertura termina */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--deep);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 4px;
+}
+
+.brand-type {
+  font-family: "Marcellus", Georgia, serif;
+  line-height: 1;
+  color: var(--cream);
+  white-space: nowrap;
+  /* engrossa o traço, em em para escalar junto com a palavra */
+  -webkit-text-stroke: 0.018em currentColor;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 600px);
+  overflow: hidden;
+}
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.hero-shade,
+.hero-veil {
+  position: absolute;
+  inset: 0;
+}
+
+/* Escurece só o teto e o piso, onde ficam os textos. O mar continua limpo. */
+.hero-shade {
+  background:
+    radial-gradient(60% 42% at 12% 92%, rgb(6 25 27 / 0.62), rgb(6 25 27 / 0)),
+    linear-gradient(to bottom, rgb(6 25 27 / 0.66) 0%, rgb(6 25 27 / 0.4) 28%, rgb(6 25 27 / 0) 52%),
+    linear-gradient(to top, rgb(6 25 27 / 0.72) 0%, rgb(6 25 27 / 0.42) 18%, rgb(6 25 27 / 0) 36%);
+}
+
+.hero-veil {
+  background: var(--deep);
+  opacity: 0;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 1.9vw, 36px);
+  padding: 13px var(--gutter) 0;
+}
+
+.logo {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  font-size: clamp(19px, 1.5vw, 26px);
+}
+
+.nav {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  margin-inline: clamp(12px, 4.6vw, 100px) clamp(8px, 4.4vw, 96px);
+  font-size: clamp(12px, 0.84vw, 15px);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nav a { padding-block: 10px; }
+
+.contact {
+  display: grid;
+  gap: 4px;
+  font-size: clamp(12px, 0.84vw, 15px);
+  white-space: nowrap;
+}
+
+.contact span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.contact svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentColor;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 200ms ease, transform 140ms var(--ease-out);
+}
+
+.button:active { transform: scale(0.97); }
+
+.button-small {
+  min-width: clamp(112px, 10.2vw, 190px);
+  height: clamp(40px, 2.7vw, 52px);
+  padding-inline: 20px;
+  font-size: clamp(12px, 0.8vw, 15px);
+}
+
+.button-large {
+  min-width: clamp(200px, 15.9vw, 300px);
+  height: clamp(48px, 3.6vw, 68px);
+  padding-inline: 28px;
+  font-size: clamp(13px, 0.9vw, 17px);
+}
+
+.menu-toggle { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a {
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 7px) / 100% 1px no-repeat;
+    background-size: 0 1px;
+    transition: background-size 250ms var(--ease-out);
+  }
+  .nav a:hover { background-size: 100% 1px; }
+  .button:hover { background-color: var(--cream); }
+}
+
+/* ---------- Conteúdo ---------- */
+
+.hero-content {
+  flex: 1;
+  display: grid;
+  grid-template: "title lead" auto ". ." 1fr "stats cta" auto / 1fr auto;
+  align-items: end;
+  column-gap: 32px;
+  padding: clamp(32px, 6.4svh, 64px) var(--gutter) max(clamp(36px, 9.4svh, 96px), env(safe-area-inset-bottom));
+}
+
+.title {
+  grid-area: title;
+  justify-self: start;
+  font-size: clamp(44px, min(5.15vw, 10.2svh), 108px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  margin-left: -0.05em;
+}
+
+/* Máscara de cada linha. A folga evita cortar acentos e descendentes. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.12em 0.06em 0.02em 0.05em;
+  margin: -0.12em -0.06em 0 -0.05em;
+}
+
+.mask > span { display: block; }
+
+.mask-script {
+  padding: 0.04em 0.1em 0.26em 0.05em;
+  margin: -0.06em -0.1em 0 -0.05em;
+}
+
+.title-script {
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.title-script small {
+  font-size: max(0.21em, 13px);
+  text-transform: uppercase;
+  vertical-align: 0.42em;
+}
+
+.title-script em {
+  font-family: var(--script);
+  font-size: 0.84em;
+  letter-spacing: -0.035em;
+}
+
+.lead {
+  grid-area: lead;
+  align-self: start;
+  justify-self: end;
+  max-width: 24ch;
+  line-height: 1.4;
+  font-size: clamp(14px, 0.96vw, 18px);
+  text-align: right;
+  text-wrap: balance;
+}
+
+.stats {
+  grid-area: stats;
+  display: flex;
+  align-items: center;
+}
+
+.stats li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(13px, 1vw, 18px);
+  line-height: 1.22;
+}
+
+.stats li + li {
+  margin-left: clamp(16px, 1.9vw, 36px);
+  padding-left: clamp(16px, 1.9vw, 36px);
+  border-left: 1px solid rgb(251 248 241 / 0.75);
+}
+
+.stats strong {
+  font: italic 400 clamp(30px, 2.6vw, 48px) / 1.1 var(--script);
+  letter-spacing: -0.05em;
+}
+
+.stats i { font-size: 0.8em; }
+
+.button-large { grid-area: cta; }
+
+/* ---------- Galeria curva ---------- */
+
+.gallery {
+  position: relative;
+  padding-top: clamp(72px, 7.9vw, 160px); /* embaixo não há espaço: o mármore continua na parte que quebra */
+  overflow: hidden;
+  background: var(--marble);
+  color: var(--deep);
+}
+
+.marble {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.marble.is-ready { opacity: 1; }
+
+.gallery-head {
+  position: relative;
+  box-sizing: content-box;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.section-title {
+  max-width: 19em;
+  margin-top: 22px;
+  font-size: clamp(32px, 3vw, 60px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.gallery-strip {
+  position: relative;
+  margin-top: clamp(40px, 5.2vw, 104px);
+}
+
+/* Sem JavaScript: faixa simples com rolagem lateral */
+.gallery-strip ul {
+  display: flex;
+  gap: 14px;
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+}
+
+.gallery-strip li { flex: none; }
+
+.gallery-strip img {
+  display: block;
+  width: min(340px, 72vw);
+  height: auto;
+  border-radius: 5px;
+}
+
+.gallery-strip.is-ready {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gallery-strip.is-dragging { cursor: grabbing; }
+
+.gallery-strip.is-ready:focus-visible {
+  outline-color: var(--deep);
+  outline-offset: -4px;
+}
+
+.gallery-strip canvas {
+  display: block;
+  width: 100%;
+}
+
+/* Com a galeria desenhada, a lista continua só para leitores de tela */
+.gallery-strip.is-ready ul {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.gallery-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 8px 13px;
+  border-radius: 99px;
+  background: rgb(6 25 27 / 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.gallery-label.is-visible { opacity: 1; }
+
+/* ---------- Fim do mármore, que quebra e sobe ---------- */
+
+.passage {
+  position: relative;
+  height: clamp(72px, 7.9vw, 160px); /* sem a animação: só um respiro embaixo das fotos */
+  background: var(--marble);
+}
+
+.passage-stone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* O 0.9 precisa ser igual a BREAK.bottom, no marble.js.
+   O canvas passa da pedra: é onde os pedaços caem. */
+.passage.is-breaking { height: calc(100svh * 0.9); }
+.passage.is-breaking .passage-stone { bottom: -62svh; }
+.passage.is-stone { background: none; }
+
+/* ---------- Céu, fotos dos apartamentos e mapa ---------- */
+
+/* Sem a animação: título e mapa, parados */
+.reveal {
+  position: relative;
+  background: var(--sand);
+  color: var(--deep);
+}
+
+.reveal-sky,
+.reveal-collage,
+.reveal-slot,
+.reveal-open { display: none; }
+
+.reveal-title {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  padding: clamp(56px, 7vw, 120px) var(--gutter) clamp(28px, 3vw, 56px);
+  font-size: clamp(44px, 4.7vw, 92px);
+}
+
+.reveal-map {
+  height: 100svh;
+  min-height: 560px;
+  background: #cfe3e8; /* enquanto o mapa carrega */
+}
+
+.reveal-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.reveal-anchor { position: absolute; top: 0; }
+#destinos { top: auto; bottom: max(100svh, 560px); }
+
+/* Com a animação: a cena começa embaixo do mármore e das fotos, que passam por cima, e fica presa.
+   1.3 é a altura da pedra que quebra (0.9) mais a parte das fotos que cobre a cena (0.4).
+   lvh evita uma fresta embaixo quando a barra do navegador do celular some. */
+/* A cena fica atrás do mármore e das fotos, sem mudar a ordem do resto (menu do celular) */
+main { isolation: isolate; }
+
+.reveal.is-pinned {
+  z-index: -1;
+  height: calc(100lvh * (1 + var(--length)));
+  margin-top: calc(100svh * -1.3);
+}
+
+.is-pinned #imoveis { top: calc(100lvh * 3.07); }
+.is-pinned #destinos { top: calc(100lvh * 4.45); bottom: auto; }
+
+.is-pinned .reveal-stage {
+  --margin: clamp(8px, 0.9vw, 18px);
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.is-pinned .reveal-sky {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: linear-gradient(#5d8ca1, #c6dde0 55%, var(--sand)); /* sem WebGL */
+}
+
+.reveal-sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.reveal-sky.is-ready canvas { opacity: 1; }
+
+/* Tudo daqui para baixo é movido pelo reveal.js e começa escondido */
+.is-pinned .reveal-collage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  visibility: hidden;
+}
+
+.reveal-collage img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: clamp(8px, 0.7vw, 14px);
+  object-fit: cover;
+  background: var(--line);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.16), 0 16px 34px rgb(0 0 0 / 0.22); /* sobre a areia */
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.is-pinned .reveal-title {
+  position: absolute;
+  top: 5.2svh;
+  left: 26%;
+  width: 24%;
+  padding: 0;
+  font-size: min(4.1vw, 9.2svh);
+  text-align: center;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Lugar da miniatura do mapa. Serve só de medida para o reveal.js */
+.is-pinned .reveal-slot {
+  position: absolute;
+  top: 27.5%;
+  left: 26%;
+  display: block;
+  width: 48%;
+  height: 43%;
+  border-radius: 14px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.16), 0 16px 34px rgb(0 0 0 / 0.22);
+  opacity: 0;
+}
+
+.is-pinned .reveal-map {
+  position: absolute;
+  inset: var(--margin);
+  bottom: calc(var(--margin) + 100lvh - 100svh); /* acima da barra do navegador do celular */
+  height: auto;
+  min-height: 0;
+  opacity: 0; /* e não visibility: assim o mapa se prepara antes de aparecer */
+  background: linear-gradient(115deg, #f3f0ee 52%, #f2e7c4 52.2% 55%, #9adfff 55.2%);
+}
+
+/* O mapa só aparece depois de desenhado. Aberto, aparece sempre: sem internet, ele mostra um aviso */
+.is-pinned .reveal-map iframe {
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.is-pinned .reveal-map:is(.is-drawn, .is-open) iframe { opacity: 1; }
+
+.is-pinned .reveal-open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  visibility: hidden;
+}
+
+.reveal-open:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: -3px;
+}
+
+@media (max-aspect-ratio: 9 / 10) {
+  .is-pinned .reveal-title {
+    top: 5.5svh;
+    left: var(--gutter);
+    width: auto;
+    font-size: min(10.6vw, 7svh);
+    text-align: left;
+  }
+
+  .is-pinned .reveal-slot {
+    top: 41.5%;
+    left: 8%;
+    width: 84%;
+    height: 21%;
+  }
+}
+
+/* ---------- Apartamentos ---------- */
+
+.stays {
+  position: relative;
+  background: var(--sand);
+  color: var(--deep);
+}
+
+/* Só serve para medir a altura da tela, sem variar com a barra do navegador do celular */
+.stays-screen {
+  position: absolute;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+}
+
+.stays-grid {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 3.4vw, 72px) clamp(28px, 2.9vw, 60px);
+  padding: clamp(40px, 3.4vw, 72px) var(--gutter) clamp(72px, 7vw, 140px);
+}
+
+.stay {
+  display: grid;
+  grid-template-columns: 52fr 48fr;
+  gap: clamp(18px, 1.7vw, 36px);
+}
+
+.stay-photos {
+  position: relative;
+  aspect-ratio: 8 / 9;
+  min-width: 0;
+  width: 100%;
+  border-radius: clamp(12px, 1vw, 20px);
+  overflow: hidden;
+  background: var(--line);
+}
+
+.stay-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.stay-track::-webkit-scrollbar { display: none; }
+
+.stay-track:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: -4px;
+}
+
+.stay-track img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.stay-price {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: rgb(251 248 241 / 0.92);
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.stay-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Círculo menor que a área de toque, como na referência */
+.stay-arrow::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: rgb(6 25 27 / 0.5);
+  transition: background-color 200ms ease, transform 140ms var(--ease-out);
+}
+
+.stay-arrow:active::before { transform: scale(0.94); }
+.stay-previous { left: 8px; }
+.stay-next { right: 8px; }
+
+.stay-arrow svg,
+.stay-facts svg {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stay-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding-block: clamp(0px, 0.6vw, 14px);
+}
+
+.stay-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #e4dfd2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stay-stars { display: flex; gap: 2px; }
+
+.stay-stars svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.stay-name {
+  margin-top: 14px;
+  font-size: clamp(22px, 1.75vw, 36px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.stay-about {
+  margin-top: 8px;
+  color: #43504f;
+  font-size: clamp(14px, 0.86vw, 18px);
+  line-height: 1.45;
+}
+
+.stay-facts {
+  width: 100%;
+  margin-block: clamp(4px, 0.6vw, 14px) 20px;
+  font-size: clamp(14px, 0.86vw, 18px);
+}
+
+.stay-facts li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: clamp(9px, 0.72vw, 15px);
+  border-bottom: 1px solid var(--line);
+}
+
+.stay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: 20px;
+  border: 1.5px solid var(--deep);
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, transform 140ms var(--ease-out);
+}
+
+.pill-button:active { transform: scale(0.97); }
+
+.pill-button-solid {
+  background: var(--deep);
+  color: var(--paper);
+}
+
+.stays :focus-visible:not(.stay-track) { outline-color: var(--deep); outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .stay-arrow:hover::before { background: rgb(6 25 27 / 0.75); }
+  .pill-button:hover { background: var(--deep); color: var(--paper); }
+  .pill-button-solid:hover { background: #17383b; }
+}
+
+/* Com a animação ligada: a grade fica presa no topo durante --travel e depois rola normalmente.
+   A folga no fim da seção é o que mantém a grade presa. Precisa ser um bloco: padding não conta. */
+.stays.is-piled::after {
+  content: "";
+  display: block;
+  height: var(--travel, 0px);
+}
+
+.is-piled .stays-grid {
+  position: sticky;
+  top: 0;
+}
+
+.is-piled .stay-photos { will-change: transform; }
+.is-piled.is-open .stay-photos { will-change: auto; }
+
+/* Na pilha, as fotos ainda não são clicáveis e os controles ficam escondidos */
+.is-piled .stay-price,
+.is-piled .stay-arrow { transition: opacity 250ms var(--ease-out); }
+
+.is-piled:not(.is-open) .stay-price,
+.is-piled:not(.is-open) .stay-arrow { opacity: 0; }
+
+.is-piled:not(.is-open) .stays-grid { pointer-events: none; }
+
+@media (max-width: 1180px) {
+  .stays-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .stay { grid-template-columns: minmax(0, 1fr); }
+  .stays-grid { row-gap: 56px; }
+  .stay-about,
+  .stay-facts { font-size: 15px; }
+  .stay-facts li { padding-block: 13px; }
+  .stay-actions { width: 100%; }
+  .pill-button { flex: 1; justify-content: center; height: 48px; }
+}
+
+/* ---------- Tablet e celular ---------- */
+
+@media (max-width: 1100px) {
+  .header { padding-top: max(14px, env(safe-area-inset-top)); }
+  .contact { margin-left: auto; }
+
+  .menu-toggle {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    gap: 7px;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--paper);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .menu-toggle span {
+    width: 24px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .logo { position: relative; z-index: 2; }
+
+  .nav {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 88px var(--gutter) 32px;
+    overflow-y: auto;
+    background: var(--deep);
+    font-size: 28px;
+    letter-spacing: -0.01em;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out), visibility 0s 220ms;
+  }
+
+  .menu-open { overflow: hidden; }
+  .menu-open .nav { visibility: visible; opacity: 1; transition-delay: 0s; }
+  .menu-open .menu-toggle span:first-child { transform: translateY(4.25px) rotate(45deg); }
+  .menu-open .menu-toggle span:last-child { transform: translateY(-4.25px) rotate(-45deg); }
+}
+
+@media (max-width: 760px) {
+  .contact,
+  .button-small { display: none; }
+  .menu-toggle { margin-left: auto; }
+
+  .hero-photo { object-position: 66% 50%; }
+
+  .hero-content {
+    grid-template: "title" auto "lead" auto "." 1fr "stats" auto "cta" auto / 1fr;
+    padding-top: 36px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+
+  .title { font-size: min(13vw, 64px); }
+  .title-script em { font-size: 0.8em; }
+
+  .lead {
+    max-width: 30ch;
+    margin-top: 8px;
+    font-size: 16px;
+    text-align: left;
+    justify-self: start;
+  }
+
+  .stats { justify-content: space-between; margin-bottom: 24px; }
+  .stats li { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .stats li + li { margin-left: 0; }
+
+  .button-large { width: 100%; height: 54px; font-size: 14px; }
+}
+
+/* Celular baixo: o parágrafo cai sobre a janela, então a sombra do topo desce mais */
+@media (max-width: 760px) and (max-height: 700px) {
+  .hero-shade {
+    background:
+      linear-gradient(to bottom, rgb(6 25 27 / 0.72) 0%, rgb(6 25 27 / 0.62) 50%, rgb(6 25 27 / 0) 72%),
+      linear-gradient(to top, rgb(6 25 27 / 0.78) 0%, rgb(6 25 27 / 0.5) 26%, rgb(6 25 27 / 0) 44%);
+  }
+}
+
+/* ---------- Abertura ---------- */
+
+.intro-words { display: none; }
+
+.intro { overflow: hidden; }
+
+.intro .intro-words {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Posição e escala vêm do intro.js, sempre a partir do canto 0,0 */
+.intro-word {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 6.4vw;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+
+.intro-word span {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.intro-running .intro-word { visibility: visible; }
+
+.intro .logo span { visibility: hidden; }
+
+.intro:not(.intro-running) .hero { visibility: hidden; }
+
+@media (max-width: 760px) {
+  .intro-word { font-size: 13.4vw; }
+}
+
+/* ---------- Movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero { animation: fade 400ms var(--ease-out); }
+  .nav, .nav a, .menu-toggle span { transition-duration: 0s; }
+  .button { transition: background-color 200ms ease; }
+  .button:active,
+  .pill-button:active,
+  .stay-arrow:active::before { transform: none; }
+  .stay-track { scroll-behavior: auto; }
+}
+
+@keyframes fade { from { opacity: 0; } }

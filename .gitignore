@@ -1,0 +1,16 @@
+# Chave do Mapbox
+js/mapbox-token.js
+
+# Material de apoio: vídeos, capturas e fotos originais. O site não usa
+referencias/
+assets/img/sala-original.png
+assets/img/passagem/
+
+# Configuração local de ferramentas
+.impeccable/
+.claude/
+
+# Sistema
+Thumbs.db
+.DS_Store
+__pycache__/

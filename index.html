@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Aluguel Temporada | Estadias à beira-mar</title>
+  <meta name="description" content="Imóveis para aluguel de temporada à beira-mar, com o conforto de casa.">
+  <meta name="theme-color" content="#06191b">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2306191b'/%3E%3Cpath d='M8 24 16 8l8 16M11 19h10' fill='none' stroke='%23fff0d2' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/bodoni-moda-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Liga a abertura antes da primeira pintura. Se o intro.js não carregar, o site aparece sozinho. -->
+  <script>
+    (function (root) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate || location.hash) return;
+      history.scrollRestoration = 'manual'; // a abertura sempre começa no topo
+      root.classList.add('intro');
+      window.introFallback = setTimeout(function () { root.classList.remove('intro'); }, 5000);
+    })(document.documentElement);
+  </script>
+  <script src="js/intro.js" defer></script>
+  <script src="js/menu.js" defer></script>
+  <script src="js/gallery.js" defer></script>
+  <script src="js/shards.js" defer></script>
+  <script src="js/apartamentos.js" defer></script>
+  <script src="js/descent.js" defer></script>
+  <script src="js/reveal.js" defer></script>
+  <script src="js/marble.js" defer></script>
+  <script src="js/stays.js" defer></script>
+</head>
+<body>
+
+  <!-- Palavras da abertura: terminam encaixadas na logo do cabeçalho -->
+  <div class="intro-words" aria-hidden="true">
+    <span class="intro-word brand-type" data-word="aluguel">ALUGUEL</span>
+    <span class="intro-word brand-type" data-word="temporada">TEMPORADA</span>
+  </div>
+
+  <main>
+  <div class="hero">
+    <div class="hero-media">
+      <img class="hero-photo"
+           src="assets/img/sala.webp"
+           srcset="assets/img/sala-1200.webp 1200w, assets/img/sala.webp 2400w"
+           sizes="max(100vw, 134svh)"
+           width="2400" height="1800" fetchpriority="high"
+           alt="Sala ampla com sofá, mesa de jantar e janelas de frente para o mar">
+      <div class="hero-shade"></div>
+      <div class="hero-veil"></div>
+    </div>
+
+    <header class="header">
+      <a class="logo brand-type" href="./" aria-label="Aluguel Temporada, página inicial">
+        <span data-dock="aluguel">ALUGUEL</span>
+        <span data-dock="temporada">TEMPORADA</span>
+      </a>
+
+      <nav class="nav" id="menu" aria-label="Principal" data-fade>
+        <a href="#imoveis">Imóveis</a>
+        <a href="#destinos">Destinos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#proprietarios">Proprietários</a>
+        <a href="#sobre">Sobre nós</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+
+      <!-- EXEMPLO: trocar telefone e localização pelos dados reais -->
+      <div class="contact" data-fade>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg>
+          (00) 00000-0000
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5"/></svg>
+          Litoral do Brasil
+        </span>
+      </div>
+
+      <a class="button button-small" href="#reservar" data-fade>Reservar</a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu" data-fade>
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <div class="hero-content">
+      <h1 class="title">
+        <span class="mask"><span data-rise>Estadias</span></span>
+        <span class="mask"><span data-rise>à beira-mar</span></span>
+        <span class="mask mask-script"><span class="title-script" data-rise><small>com</small> <em>conforto de casa</em></span></span>
+      </h1>
+
+      <p class="lead" data-fade>Você escolhe as datas, e&nbsp;nós cuidamos da reserva, do&nbsp;check-in e da estadia</p>
+
+      <!-- EXEMPLO: trocar os três números pelos dados reais -->
+      <ul class="stats" data-fade>
+        <li><strong>100<i>+</i></strong><span>estadias<br>realizadas</span></li>
+        <li><strong>15</strong><span>imóveis<br>selecionados</span></li>
+        <li><strong>87<i>+</i></strong><span>avaliações<br>verificadas</span></li>
+      </ul>
+
+      <a class="button button-large" href="#disponibilidade" data-fade>Consultar datas</a>
+    </div>
+  </div>
+
+  <section class="gallery" id="espacos" aria-labelledby="gallery-title">
+    <canvas class="marble" aria-hidden="true"></canvas>
+
+    <div class="gallery-head" data-quiet>
+      <p class="eyebrow">Nossos espaços</p>
+      <h2 class="section-title" id="gallery-title">Experiências premium com acessibilidade, conforto e exclusividade.</h2>
+    </div>
+
+    <!-- data-name é o texto da etiqueta que segue o mouse -->
+    <div class="gallery-strip" role="group" aria-label="Fotos dos apartamentos. Use as setas esquerda e direita para navegar.">
+        <ul>
+          <li><img src="assets/img/galeria/entrada.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Hall de entrada" alt="Hall de entrada com poltronas, tapete e painel de madeira iluminado"></li>
+          <li><img src="assets/img/galeria/jacuzzi.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Jacuzzi" alt="Jacuzzi ao ar livre com deck de madeira e vista para a cidade"></li>
+          <li><img src="assets/img/galeria/sala-de-jantar.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Sala de jantar" alt="Sala de jantar com mesa grande e lustres de cristal"></li>
+          <li><img src="assets/img/galeria/sinuca.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Sinuca" alt="Mesa de sinuca ao lado da sala de estar"></li>
+          <li><img src="assets/img/galeria/cobertura.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Cobertura" alt="Cobertura ao ar livre com mesa, espreguiçadeiras e vista para a cidade"></li>
+          <li><img src="assets/img/galeria/mesa-de-jantar.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Mesa de jantar" alt="Mesa de jantar oval de madeira sob um lustre de anéis"></li>
+          <li><img src="assets/img/galeria/cozinha.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Cozinha" alt="Cozinha com cooktop em bancada de granito e churrasqueira embutida"></li>
+          <li><img src="assets/img/galeria/sala-ampla.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Sala ampla" alt="Sala ampla com sofá, mesas de centro de madeira e mesa de jantar ao fundo"></li>
+          <li><img src="assets/img/galeria/quarto.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Quarto" alt="Quarto com cama de casal e porta de vidro para a área externa"></li>
+          <li><img src="assets/img/galeria/living.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Living" alt="Living integrado com sofá branco, tapete e painel de TV"></li>
+          <li><img src="assets/img/galeria/sala-de-estar.webp" width="720" height="600" loading="lazy" draggable="false" data-name="Sala de estar" alt="Sala de estar com sofás, plantas e lustre dourado"></li>
+        </ul>
+        <span class="gallery-label" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <!-- Fim do mármore: quebra e sobe por cima da próxima cena. data-breaks liga a quebra no marble.js -->
+  <div class="passage" aria-hidden="true">
+    <div class="passage-stone"><canvas class="marble" data-breaks></canvas></div>
+  </div>
+
+  <!-- Descida das nuvens até a praia (descent.js), fotos dos apartamentos e mapa (reveal.js). O mapa fica em mapa.html -->
+  <section class="reveal" aria-labelledby="reveal-title">
+    <span class="reveal-anchor" id="imoveis"></span>
+    <span class="reveal-anchor" id="destinos"></span>
+
+    <div class="reveal-stage">
+      <div class="reveal-sky" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+      <div class="reveal-collage" aria-hidden="true"></div>
+      <h2 class="reveal-title" id="reveal-title">Apartamentos<br>disponíveis</h2>
+      <div class="reveal-slot" aria-hidden="true"></div>
+
+      <div class="reveal-map">
+        <iframe src="mapa.html" title="Mapa dos apartamentos em Itapema e Balneário Camboriú" loading="lazy"></iframe>
+        <a class="reveal-open" href="#destinos" aria-label="Abrir o mapa dos apartamentos"></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Os dados dos cartões ficam em js/apartamentos.js -->
+  <section class="stays" id="apartamentos" aria-label="Apartamentos disponíveis">
+    <div class="stays-screen" aria-hidden="true"></div>
+    <ul class="stays-grid"></ul>
+  </section>
+  </main>
+
+  <template id="stay-template">
+    <li class="stay">
+      <div class="stay-photos">
+        <div class="stay-track" role="group" tabindex="0"></div>
+        <p class="stay-price"><span data-field="preco"></span> /noite</p>
+        <button class="stay-arrow stay-previous" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+        <button class="stay-arrow stay-next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        <span class="stay-status visually-hidden" aria-live="polite"></span>
+      </div>
+
+      <div class="stay-details">
+        <p class="stay-rating"><span class="visually-hidden">Nota </span><span data-field="nota"></span><span class="stay-stars" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5-5.8-3.05-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5-5.8-3.05-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5-5.8-3.05-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5-5.8-3.05-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5-5.8-3.05-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg></span></p>
+        <h3 class="stay-name" data-field="nome"></h3>
+        <p class="stay-about" data-field="descricao"></p>
+        <ul class="stay-facts">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M4 20.5c1.2-2.3 2.8-3.7 5-4.6M20 20.5c-1.2-2.3-2.8-3.7-5-4.6"/></svg><span data-field="hospedes"></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="6" r="2.5"/><path d="M2 14c1.7 0 1.7 1.5 3.3 1.5S7 14 8.7 14s1.6 1.5 3.3 1.5S13.7 14 15.3 14s1.7 1.5 3.4 1.5S20.3 14 22 14M2 19c1.7 0 1.7 1.5 3.3 1.5S7 19 8.7 19s1.6 1.5 3.3 1.5 1.7-1.5 3.3-1.5 1.7 1.5 3.4 1.5S20.3 19 22 19"/></svg><span data-field="destaque"></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a14 14 0 0 1 19 0M5.8 13a9 9 0 0 1 12.4 0M9 16.4a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".6"/></svg><span data-field="comodidade"></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.7 7-12a7 7 0 0 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-field="endereco"></span></li>
+        </ul>
+        <div class="stay-actions">
+          <a class="pill-button pill-button-solid" data-link="reservar">Reservar</a>
+          <a class="pill-button" data-link="detalhes">Saiba mais</a>
+        </div>
+      </div>
+    </li>
+  </template>
+
+</body>
+</html>
