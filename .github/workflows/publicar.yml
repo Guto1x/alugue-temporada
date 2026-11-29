@@ -1,0 +1,73 @@
+# Publica o site no GitHub Pages a cada envio para a main, ou pelo botão "Run workflow".
+#
+# Antes da primeira vez:
+#   1. Settings > Secrets and variables > Actions > New repository secret
+#      Nome: MAPBOX_TOKEN. Valor: só a chave pública do Mapbox (começa com pk.)
+#   2. Settings > Pages > Source: GitHub Actions
+#
+# Sem o MAPBOX_TOKEN, nada é publicado.
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  conferir:
+    name: Conferir a chave do mapa
+    runs-on: ubuntu-latest
+    outputs:
+      pronta: ${{ steps.chave.outputs.pronta }}
+    steps:
+      - id: chave
+        env:
+          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+        run: |
+          if [ -z "$MAPBOX_TOKEN" ]; then
+            echo "::notice::Falta cadastrar o secret MAPBOX_TOKEN. Nada foi publicado."
+            echo "pronta=nao" >> "$GITHUB_OUTPUT"
+          elif ! [[ "$MAPBOX_TOKEN" =~ ^pk\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::O MAPBOX_TOKEN precisa ter uma única chave pública, que começa com pk. e tem 3 partes separadas por ponto."
+            exit 1
+          else
+            echo "pronta=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+  publicar:
+    name: Publicar
+    needs: conferir
+    if: needs.conferir.outputs.pronta == 'sim'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Separar os arquivos do site
+        env:
+          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+        run: |
+          mkdir _site
+          cp -r index.html mapa.html assets css js _site/
+          rm _site/js/mapbox-token.exemplo.js
+          printf "window.MAPBOX_TOKEN_LOCAL = '%s';\n" "$MAPBOX_TOKEN" > _site/js/mapbox-token.js
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+      - id: site
+        uses: actions/deploy-pages@v5
