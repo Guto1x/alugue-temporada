@@ -37,6 +37,11 @@
   --script: "Bodoni Moda", "Didot", Georgia, serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Menu pequeno, no pé da tela. --bar-space é o espaço que ele ocupa, com a margem */
+  --bar-height: 52px;
+  --bar-gap: max(12px, env(safe-area-inset-bottom));
+  --bar-space: calc(var(--bar-height) + var(--bar-gap));
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -44,6 +49,7 @@
 html {
   background: var(--deep);
   scrollbar-gutter: stable; /* a barra de rolagem não empurra a página quando a abertura termina */
+  scroll-padding-bottom: calc(var(--bar-space) + 12px); /* o foco do teclado não fica atrás do menu pequeno */
   -webkit-text-size-adjust: 100%;
 }
 
@@ -111,6 +117,12 @@ a { color: inherit; text-decoration: none; }
   object-position: 50% 30%;
 }
 
+/* Mar vivo e cortinas. O sea.js define o lugar e o tamanho */
+.hero-sea {
+  position: absolute;
+  pointer-events: none;
+}
+
 .hero-shade,
 .hero-veil {
   position: absolute;
@@ -153,7 +165,7 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   justify-content: space-between;
   margin-inline: clamp(12px, 4.6vw, 100px) clamp(8px, 4.4vw, 96px);
-  font-size: clamp(12px, 0.84vw, 15px);
+  font-size: clamp(13px, 0.95vw, 17px);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -163,7 +175,7 @@ a { color: inherit; text-decoration: none; }
 .contact {
   display: grid;
   gap: 4px;
-  font-size: clamp(12px, 0.84vw, 15px);
+  font-size: clamp(13px, 0.95vw, 17px);
   white-space: nowrap;
 }
 
@@ -198,7 +210,7 @@ a { color: inherit; text-decoration: none; }
   min-width: clamp(112px, 10.2vw, 190px);
   height: clamp(40px, 2.7vw, 52px);
   padding-inline: 20px;
-  font-size: clamp(12px, 0.8vw, 15px);
+  font-size: clamp(13px, 0.9vw, 17px);
 }
 
 .button-large {
@@ -219,6 +231,100 @@ a { color: inherit; text-decoration: none; }
   .nav a:hover { background-size: 100% 1px; }
   .button:hover { background-color: var(--cream); }
 }
+
+/* ---------- Menu pequeno ---------- */
+
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: var(--bar-gap);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: var(--bar-height);
+  margin-inline: auto;
+  padding-inline: 16px 6px;
+  border-radius: 2px;
+  background: var(--deep);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s 160ms;
+}
+
+.bar-on .bar {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-duration: 220ms, 220ms, 0s;
+  transition-delay: 0s;
+}
+
+/* Escondido nos cartões, mas ainda ao alcance do teclado */
+.bar-on .bar.is-quiet:not(:has(:focus-visible)) {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition-duration: 160ms, 160ms, 0s;
+}
+
+.bar-logo {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  height: 44px;
+  margin-right: 10px;
+  padding-right: 16px;
+  border-right: 1px solid rgb(251 248 241 / 0.25);
+  font-size: 15px;
+}
+
+.bar-link {
+  --pad: 12px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: var(--pad);
+  font-size: 14px;
+  text-transform: uppercase;
+  background: linear-gradient(currentColor, currentColor) var(--pad) calc(100% - 9px) / 0 1px no-repeat;
+  transition: background-size 250ms var(--ease-out);
+}
+
+/* Linha embaixo da parte em que a pessoa está */
+.bar-link[aria-current] { background-size: calc(100% - 2 * var(--pad)) 1px; }
+
+.bar a:focus-visible { outline-offset: -2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .bar-link:hover { background-size: calc(100% - 2 * var(--pad)) 1px; }
+}
+
+@media (max-width: 359px) {
+  .bar { padding-inline: 12px 4px; }
+  .bar-logo { margin-right: 4px; padding-right: 10px; font-size: 13px; }
+  .bar-link { --pad: 8px; }
+}
+
+.map-skip {
+  position: fixed;
+  bottom: calc(var(--bar-space) + 12px);
+  left: 50%;
+  z-index: 5;
+  padding: 14px 20px;
+  border-radius: 2px;
+  background: var(--deep);
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.map-skip:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.map-skip:focus-visible { outline-offset: -5px; }
 
 /* ---------- Conteúdo ---------- */
 
@@ -450,9 +556,36 @@ a { color: inherit; text-decoration: none; }
 
 .passage {
   position: relative;
-  height: clamp(72px, 7.9vw, 160px); /* sem a animação: só um respiro embaixo das fotos */
+  padding: clamp(56px, 6vw, 120px) var(--gutter) clamp(72px, 7.9vw, 160px); /* sem a animação: a frase, parada */
   background: var(--marble);
 }
+
+/* Frase gravada. Com a pedra desenhada (.is-stone), as letras do HTML ficam invisíveis e
+   o marble.js as desenha no mármore. Elas continuam aqui para leitores de tela e para a seleção */
+.passage-words {
+  position: relative;
+  max-width: 1240px;
+  margin-inline: auto;
+  color: var(--deep);
+  font-size: clamp(30px, 4.3vw, 82px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.passage-line { display: block; }
+
+.passage-words em {
+  font-family: var(--script);
+  font-size: 1.08em;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+
+.passage.is-stone .passage-words { color: transparent; }
+.passage-words ::selection { color: var(--paper); background: var(--deep); }
 
 .passage-stone {
   position: absolute;
@@ -462,7 +595,14 @@ a { color: inherit; text-decoration: none; }
 
 /* O 0.9 precisa ser igual a BREAK.bottom, no marble.js.
    O canvas passa da pedra: é onde os pedaços caem. */
-.passage.is-breaking { height: calc(100svh * 0.9); }
+.passage.is-breaking { height: calc(100svh * 0.9); padding: 0; }
+
+/* Logo abaixo da faixa que nunca quebra (BREAK.top): as rachaduras atravessam as letras */
+.passage.is-breaking .passage-words {
+  position: absolute;
+  top: calc(100svh * 0.17);
+  inset-inline: var(--gutter);
+}
 .passage.is-breaking .passage-stone { bottom: -62svh; }
 .passage.is-stone { background: none; }
 
@@ -490,7 +630,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .reveal-map {
-  height: 100svh;
+  height: calc(100svh - var(--bar-space));
   min-height: 560px;
   background: #cfe3e8; /* enquanto o mapa carrega */
 }
@@ -503,7 +643,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .reveal-anchor { position: absolute; top: 0; }
-#destinos { top: auto; bottom: max(100svh, 560px); }
+#destinos { top: auto; bottom: max(100svh - var(--bar-space), 560px); }
 
 /* Com a animação: a cena começa embaixo do mármore e das fotos, que passam por cima, e fica presa.
    1.3 é a altura da pedra que quebra (0.9) mais a parte das fotos que cobre a cena (0.4).
@@ -517,8 +657,8 @@ main { isolation: isolate; }
   margin-top: calc(100svh * -1.3);
 }
 
-.is-pinned #imoveis { top: calc(100lvh * 3.07); }
-.is-pinned #destinos { top: calc(100lvh * 4.45); bottom: auto; }
+/* 3.95 = LENGTH do reveal.js (4.35) menos 0.4: o link para no mapa já aberto */
+.is-pinned #destinos { top: calc(100lvh * 3.95); bottom: auto; }
 
 .is-pinned .reveal-stage {
   --margin: clamp(8px, 0.9vw, 18px);
@@ -528,22 +668,38 @@ main { isolation: isolate; }
   overflow: hidden;
 }
 
+/* Vídeo da cidade. Fica fixo na tela até os cartões se abrirem: a pilha de fotos passa por cima dele.
+   O fundo escuro aparece só enquanto a foto parada do vídeo carrega */
 .is-pinned .reveal-sky {
-  position: absolute;
+  position: fixed;
   inset: 0;
   display: block;
-  background: linear-gradient(#5d8ca1, #c6dde0 55%, var(--sand)); /* sem WebGL */
+  background: var(--deep);
 }
 
-.reveal-sky canvas {
+/* --sand-in (0 a 1) é colocado pelo reveal.js e traz de volta o fundo dos cartões */
+.stays.is-piled { background: rgb(243 240 233 / var(--sand-in, 1)); }
+
+.reveal-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
+  object-fit: cover;
+  transform-origin: 50% 40%;
+  will-change: transform;
 }
 
-.reveal-sky.is-ready canvas { opacity: 1; }
+.reveal-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 1; /* escuro por padrão: chegando direto à pilha dos cartões, o reveal.js ainda não desenhou */
+  /* Mais forte em cima, onde fica o título sobre o céu claro */
+  background: linear-gradient(rgb(6 25 27 / 0.72), rgb(6 25 27 / 0.5) 45%, rgb(6 25 27 / 0.58));
+}
+
+/* Sobre o vídeo escuro, o título fica claro */
+.is-pinned .reveal-title { color: var(--paper); }
 
 /* Tudo daqui para baixo é movido pelo reveal.js e começa escondido */
 .is-pinned .reveal-collage {
@@ -594,7 +750,7 @@ main { isolation: isolate; }
 .is-pinned .reveal-map {
   position: absolute;
   inset: var(--margin);
-  bottom: calc(var(--margin) + 100lvh - 100svh); /* acima da barra do navegador do celular */
+  bottom: calc(var(--margin) + var(--bar-space) + 100lvh - 100svh); /* acima do menu pequeno e da barra do navegador do celular */
   height: auto;
   min-height: 0;
   opacity: 0; /* e não visibility: assim o mapa se prepara antes de aparecer */
@@ -647,6 +803,12 @@ main { isolation: isolate; }
   color: var(--deep);
 }
 
+/* Fim da pilha, onde os cartões já estão abertos. Sem a pilha, é o começo da seção */
+.stays-anchor {
+  position: absolute;
+  top: var(--travel, 0px);
+}
+
 /* Só serve para medir a altura da tela, sem variar com a barra do navegador do celular */
 .stays-screen {
   position: absolute;
@@ -671,17 +833,24 @@ main { isolation: isolate; }
 
 .stay-photos {
   position: relative;
-  aspect-ratio: 8 / 9;
   min-width: 0;
   width: 100%;
-  border-radius: clamp(12px, 1vw, 20px);
+  border-radius: 2px;
   overflow: hidden;
   background: var(--line);
 }
 
+/* Altura mínima de 4:5. Se as informações forem mais altas, a foto acompanha, sem esticar */
+.stay-photos::before {
+  content: "";
+  display: block;
+  padding-top: 125%;
+}
+
 .stay-track {
+  position: absolute;
+  inset: 0;
   display: flex;
-  height: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -710,7 +879,7 @@ main { isolation: isolate; }
   top: 16px;
   left: 16px;
   padding: 8px 14px;
-  border-radius: 99px;
+  border-radius: 2px;
   background: rgb(251 248 241 / 0.92);
   font-size: 14px;
   font-weight: 600;
@@ -760,22 +929,33 @@ main { isolation: isolate; }
   stroke-linejoin: round;
 }
 
+.stay-count {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 11px;
+  border-radius: 2px;
+  background: rgb(6 25 27 / 0.62);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 .stay-details {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  padding-block: clamp(0px, 0.6vw, 14px);
+  container-type: inline-size; /* o nome acompanha a largura da coluna, e não a da tela */
 }
 
 .stay-rating {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: #e4dfd2;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -787,12 +967,28 @@ main { isolation: isolate; }
   fill: currentColor;
 }
 
+/* O nome é o destaque do cartão. O resto fica discreto para ele aparecer */
 .stay-name {
-  margin-top: 14px;
-  font-size: clamp(22px, 1.75vw, 36px);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  max-width: 100%;
+  margin-top: 16px;
+  font-size: clamp(28px, 13.2cqi, 60px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.stay-name em {
+  display: block;
+  padding-bottom: 0.12em; /* espaço para as letras que descem */
+  font-family: var(--script);
+  font-size: 1.55em;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  -webkit-text-stroke: 0.014em currentColor; /* engrossa os traços finos, como na logo */
 }
 
 .stay-about {
@@ -820,26 +1016,30 @@ main { isolation: isolate; }
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
   margin-top: auto;
 }
 
-.pill-button {
+.stay-button {
+  flex: 1;
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  padding-inline: 20px;
+  justify-content: center;
+  height: 48px;
+  padding-inline: 12px;
   border: 1.5px solid var(--deep);
-  border-radius: 99px;
+  border-radius: 2px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 200ms ease, color 200ms ease, transform 140ms var(--ease-out);
 }
 
-.pill-button:active { transform: scale(0.97); }
+.stay-button:active { transform: scale(0.97); }
 
-.pill-button-solid {
+.stay-button-solid {
   background: var(--deep);
   color: var(--paper);
 }
@@ -848,8 +1048,8 @@ main { isolation: isolate; }
 
 @media (hover: hover) and (pointer: fine) {
   .stay-arrow:hover::before { background: rgb(6 25 27 / 0.75); }
-  .pill-button:hover { background: var(--deep); color: var(--paper); }
-  .pill-button-solid:hover { background: #17383b; }
+  .stay-button:hover { background: var(--deep); color: var(--paper); }
+  .stay-button-solid:hover { background: #17383b; }
 }
 
 /* Com a animação ligada: a grade fica presa no topo durante --travel e depois rola normalmente.
@@ -868,27 +1068,42 @@ main { isolation: isolate; }
 .is-piled .stay-photos { will-change: transform; }
 .is-piled.is-open .stay-photos { will-change: auto; }
 
+/* Chegando por um link, os controles já aparecem, sem surgir aos poucos */
+.is-jumping :is(.stay-price, .stay-count, .stay-arrow) { transition: none !important; }
+
 /* Na pilha, as fotos ainda não são clicáveis e os controles ficam escondidos */
 .is-piled .stay-price,
+.is-piled .stay-count,
 .is-piled .stay-arrow { transition: opacity 250ms var(--ease-out); }
 
 .is-piled:not(.is-open) .stay-price,
+.is-piled:not(.is-open) .stay-count,
 .is-piled:not(.is-open) .stay-arrow { opacity: 0; }
 
 .is-piled:not(.is-open) .stays-grid { pointer-events: none; }
 
 @media (max-width: 1180px) {
   .stays-grid { grid-template-columns: minmax(0, 1fr); }
+  .stay-details { justify-content: center; }
+  .stay-actions { margin-top: 0; }
 }
 
 @media (max-width: 760px) {
   .stay { grid-template-columns: minmax(0, 1fr); }
-  .stays-grid { row-gap: 56px; }
+  .stays-grid { row-gap: 56px; padding-top: 0; }
+  .stay { gap: 14px; }
+  .stay-name { margin-top: 10px; }
   .stay-about,
   .stay-facts { font-size: 15px; }
-  .stay-facts li { padding-block: 13px; }
-  .stay-actions { width: 100%; }
-  .pill-button { flex: 1; justify-content: center; height: 48px; }
+  .stay-facts { margin-bottom: 16px; }
+  .stay-facts li { padding-block: 9px; }
+  /* A foto vai de um lado ao outro da tela */
+  .stay-photos::before { padding-top: 100%; }
+  .stay-photos {
+    width: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    border-radius: 0;
+  }
 }
 
 /* ---------- Tablet e celular ---------- */
@@ -900,6 +1115,7 @@ main { isolation: isolate; }
   .menu-toggle {
     position: relative;
     z-index: 2;
+    order: 1; /* fica por último na tela, mas vem antes dos links para o teclado */
     display: grid;
     place-content: center;
     gap: 7px;
@@ -1031,10 +1247,12 @@ main { isolation: isolate; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero { animation: fade 400ms var(--ease-out); }
-  .nav, .nav a, .menu-toggle span { transition-duration: 0s; }
+  .hero-sea { display: none; }
+  .nav, .nav a, .menu-toggle span, .bar-link { transition-duration: 0s; }
+  .bar, .bar-on .bar.is-quiet:not(:has(:focus-visible)) { transform: none; }
   .button { transition: background-color 200ms ease; }
   .button:active,
-  .pill-button:active,
+  .stay-button:active,
   .stay-arrow:active::before { transform: none; }
   .stay-track { scroll-behavior: auto; }
 }

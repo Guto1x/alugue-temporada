@@ -9,7 +9,9 @@
 */
 window.stoneShards = ({ width, top, bottom, size }) => {
   const KEEP = [0.2, 0.46];   // parte de cima da faixa que nunca cai (varia ao longo da largura)
-  const RELEASE = [0.06, 0.7]; // quando cai o pedaço mais baixo e quando cai o mais alto
+  // Dois tempos: primeiro as rachaduras se abrem (com a luz de marble.js), depois as placas caem quase juntas
+  const RELEASE = [0.40, 0.64]; // quando cai a placa mais baixa e quando cai a mais alta
+  const CRACK = [0.06, 0.34];   // quando racha a placa mais baixa e quando racha a mais alta
 
   /* ---------- Sorteio ---------- */
 
@@ -37,8 +39,6 @@ window.stoneShards = ({ width, top, bottom, size }) => {
     for (let i = 0; i < columns; i += 1) {
       const x = -size * 1.5 + (i + 0.5) * step + (random() - 0.5) * step * 0.95;
       seeds.push([x, y + (random() - 0.5) * row * 0.95]);
-      // Alguns pedaços se partem em dois, para os tamanhos variarem
-      if (random() < 0.34) seeds.push([x + (random() - 0.5) * step, y + (random() - 0.5) * row]);
     }
     y -= row;
     row *= 1.13;
@@ -145,15 +145,16 @@ window.stoneShards = ({ width, top, bottom, size }) => {
     const keep = KEEP[0] + (KEEP[1] - KEEP[0]) * wave(along);
     const order = (1 - down) / (1 - KEEP[0]);
     const timing = RELEASE[0] + (RELEASE[1] - RELEASE[0]) * order
-      + (wave(along + 0.37) - 0.5) * 0.14 + (random() - 0.5) * 0.1;
+      + (wave(along + 0.37) - 0.5) * 0.06 + (random() - 0.5) * 0.04;
 
     const falls = down > keep;
-    const crack = falls ? timing - 0.3 - random() * 0.1 : timing - 0.12 + (keep - down) * 1.6;
+    const cracking = CRACK[0] + (CRACK[1] - CRACK[0]) * Math.min(1, order) + random() * 0.05;
+    const crack = falls ? cracking : timing - 0.12 + (keep - down) * 1.6;
     addPiece(outline, falls ? timing : 99, crack, 1);
 
-    // Lascas pequenas que se soltam junto com o pedaço
+    // Poucas lascas pequenas se soltam junto com a placa
     if (!falls) return;
-    const chips = Math.floor(random() * 2.4);
+    const chips = random() < 0.25 ? 1 : 0;
     for (let i = 0; i < chips; i += 1) {
       const corner = corners[Math.floor(random() * corners.length)];
       const radius = size * (0.035 + random() * 0.075);

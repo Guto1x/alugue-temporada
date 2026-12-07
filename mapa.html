@@ -133,8 +133,9 @@ body{margin:0;background:var(--sea);color:var(--ink);font-family:var(--ui);overf
 .compass{pointer-events:none}
 
 /* dica de arrastar */
-#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--white);pointer-events:none;opacity:0;transition:opacity .6s}
-#hint.show{opacity:1}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--white);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .3s, visibility 0s .3s}
+#hint.show{visibility:visible;opacity:1;transition-delay:0s}
+#hint.show button{pointer-events:auto}
 
 /* painel */
 #panel{position:absolute;top:0;right:0;bottom:0;width:var(--panel-w);background:var(--sand);display:flex;flex-direction:column;z-index:20;
@@ -239,17 +240,19 @@ body{margin:0;background:var(--sea);color:var(--ink);font-family:var(--ui);overf
 .pin.active button{background:var(--rust)}
 .pin.active button::after{background:var(--white)}
 .pin button:focus-visible,.travel-btn:focus-visible,.round:focus-visible,.list-btn:focus-visible{box-shadow:0 0 0 3px var(--rust)}
-#hint{box-sizing:border-box;width:min(500px, 100vw - 32px);padding:26px 24px 20px;background:rgba(16,40,38,.92);border-radius:4px}
+#hint{box-sizing:border-box;width:min(420px, 100vw - 32px);padding:18px 20px;background:rgba(16,40,38,.92);border-radius:4px}
 #hint .ways{display:grid;grid-template-columns:1fr 1fr}
 #hint .way{display:flex;flex-direction:column;align-items:center;padding:0 10px}
 #hint .way + .way{border-left:1px solid rgba(255,255,255,.2)}
-#hint b{margin-top:14px;font:italic 500 23px/1.1 var(--display)}
+#hint b{margin-top:8px;font:italic 500 23px/1.1 var(--display)}
 #hint .how{margin-top:6px;font:400 14px/1.35 var(--ui);color:rgba(255,255,255,.86);text-wrap:balance}
-#hint small{display:block;margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);font:400 14px/1.4 var(--ui);color:rgba(255,255,255,.86)}
-#hint .scene{height:88px;display:grid;place-items:center}
-#hint .tile{width:132px;height:92px;overflow:visible;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
-#hint .hand{position:relative;display:grid;place-items:center;height:66px;margin-top:2px}
-#hint .mouse{width:40px;height:58px}
+#hint .lead{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.2);font:500 16px/1.35 var(--ui);text-wrap:balance}
+#hint button{min-height:44px;margin-top:16px;padding:0 24px;border:1px solid rgba(255,255,255,.7);border-radius:2px;background:none;color:var(--white);font:600 13px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#hint button:hover{background:rgba(255,255,255,.12)}
+#hint .scene{height:72px;display:grid;place-items:center}
+#hint .tile{width:104px;height:73px;overflow:visible;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+#hint .hand{position:relative;display:grid;place-items:center;height:52px;margin-top:2px}
+#hint .mouse{width:32px;height:46px}
 /* o mapinha segue a mão: as duas animações têm o mesmo tempo e a mesma curva */
 #hint .tile,#hint .hand{animation:3.6s cubic-bezier(.65,0,.35,1) infinite alternate}
 #hint .move .tile{transform:perspective(340px) rotateX(48deg) rotateZ(-14deg);animation-name:tile-move}
@@ -299,13 +302,48 @@ html.embedded body,html.embedded #stage{background:#9adfff}
   .list-btn{letter-spacing:.08em;padding:11px 14px}
   .p-nav{padding-left:28px}
   .bottom{z-index:1} /* a lista aberta cobre os botões de zoom */
-  #hint{top:40%;padding:20px 12px 16px}
+  #hint{top:44%;padding:16px 12px}
   #hint .way{padding:0 6px}
   #hint .tile{width:min(104px,24vw);height:min(73px,17vw)}
-  #hint .scene{height:72px}
+  #hint .scene{height:62px}
   #hint b{font-size:20px}
 }
 .full{text-decoration:none}
+
+/* ---- toque e teclado ---- */
+.pin button{width:44px;height:44px;margin:-22px 0 0 -22px}
+.pin .tip{left:31px}
+.round{width:44px;height:44px}
+#panel header button,.p-nav button{width:44px;height:44px}
+.list button{min-height:44px;align-items:center}
+.p-title:focus{outline:none}
+:is(#panel,.list) :is(button,a):focus-visible{outline:2px solid var(--head);outline-offset:-2px;box-shadow:none}
+#panel header button:focus-visible,#hint button:focus-visible{outline:2px solid var(--white);outline-offset:-4px}
+#panel .cta:focus-visible{outline-offset:3px}
+
+/* mostra que a ficha continua embaixo do botão */
+#panel footer{position:relative}
+#panel footer::before{content:"";position:absolute;right:0;bottom:100%;left:0;height:20px;pointer-events:none;background:linear-gradient(rgba(244,239,227,0), var(--sand))}
+
+/* no celular, a troca de cidade fica no topo, longe dos marcadores */
+@media (max-width:720px){
+  .brand small,.travel-btn span.count{display:none}
+  .brand{top:calc(22px + env(safe-area-inset-top,0px))}
+  .brand strong{margin-top:0}
+  .travel-btn{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;min-height:48px;gap:8px;padding:6px 12px 6px 8px}
+  .travel-btn .ico{width:30px;height:30px}
+  .p-body{padding-bottom:28px}
+  #panel header{padding:6px 10px 6px 22px}
+}
+/* em telas baixas, a lista fica ao lado dos marcadores, e não embaixo deles */
+@media (max-height:520px){
+  .bottom{justify-content:flex-start;padding-left:calc(112px + env(safe-area-inset-left,0px))}
+  .list{left:0;transform:none;max-height:calc(100vh - 100px)}
+}
+@media (max-width:380px){
+  .travel-btn .ico{display:none}
+  .travel-btn{padding-left:12px}
+}
 html:not(.embedded) .full{display:none}
 </style>
 <script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
@@ -329,17 +367,17 @@ html:not(.embedded) .full{display:none}
     </button>
 
     <div class="corner left">
-      <svg class="compass round" id="compass" role="button" aria-label="Apontar para o norte" viewBox="0 0 42 42" width="42" height="42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="rgba(16,40,38,.55)" stroke="rgba(255,255,255,.5)"/><path d="M21 8l5 13h-10z" fill="#fff"/><path d="M21 34l-5-13h10z" fill="rgba(255,255,255,.35)"/><text x="21" y="7" text-anchor="middle" font-size="0" fill="#fff">N</text></svg>
+      <button class="compass round" id="compass" type="button" aria-label="Apontar para o norte"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 8l5 13h-10z" fill="#fff"/><path d="M21 34l-5-13h10z" fill="rgba(255,255,255,.35)"/></svg></button>
       <a class="round full" href="mapa.html" target="_blank" aria-label="Abrir o mapa em tela cheia (nova aba)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg></a>
     </div>
 
     <div class="bottom">
       <div class="list-wrap">
-        <div class="list" id="list" hidden></div>
         <button class="list-btn" id="list-btn" type="button" aria-expanded="false" aria-controls="list">
           Apartamentos <span id="list-count">(8)</span>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8l4-4 4 4"/></svg>
         </button>
+        <div class="list" id="list" hidden></div>
       </div>
     </div>
 
@@ -364,7 +402,8 @@ html:not(.embedded) .full{display:none}
       <path d="M2 26h40M22 2v24" fill="none" stroke="#fff" stroke-width="1.6"/>
     </symbol>
   </svg>
-  <div id="hint" aria-hidden="true">
+  <div id="hint" role="group" aria-label="Como usar o mapa">
+    <p class="lead"></p>
     <div class="ways">
       <div class="way move">
         <div class="scene"><svg class="tile" viewBox="0 0 120 84" aria-hidden="true"><use href="#tile"/></svg></div>
@@ -385,7 +424,7 @@ html:not(.embedded) .full{display:none}
         <span class="how"></span>
       </div>
     </div>
-    <small></small>
+    <button type="button" id="hint-close">Entendi</button>
   </div>
 
   <div id="travel" aria-hidden="true"><div class="wash"></div><div class="dest"><small>Chegando em</small><b id="travel-dest">Balneário Camboriú</b></div></div>
@@ -396,7 +435,7 @@ html:not(.embedded) .full{display:none}
     </header>
     <div class="p-body">
       <figure class="p-photo" id="p-photo"></figure>
-      <h2 class="p-title" id="p-title"></h2>
+      <h2 class="p-title" id="p-title" tabindex="-1"></h2>
       <p class="p-addr" id="p-addr"></p>
       <p class="p-approx" id="p-approx">● Localização aproximada</p>
       <ul class="p-tags" id="p-tags"></ul>
@@ -567,9 +606,43 @@ map.on('moveend', updateTravelBtn);
 const pad = (r,b) => ({ top:0, left:0, right:r, bottom:b });
 const panelPad = () => isSheet() ? pad(0, Math.round(innerHeight*.6)) : pad(Math.min(420, innerWidth), 0);
 const noPad = () => pad(0,0);
-/* O zoom de CAMERA vale para telas grandes. Nas menores, o mapa se afasta para caber mais apartamentos */
-const screenZoom = () => Math.log2(Math.min(1, innerHeight / 880, innerWidth / 560));
-const cityView = k => Object.assign({ center:[CIDADES[k].lng, CIDADES[k].lat], padding: noPad() }, CAMERA[k], { zoom: CAMERA[k].zoom + screenZoom() });
+/* Espaço livre em volta dos marcadores, para nenhum ficar embaixo dos botões */
+const safeArea = () => {
+  const side = isSheet() ? 64 : 100, most = map.getContainer().clientHeight * .26; /* em telas baixas, sobra mais espaço para o mapa */
+  return { top: Math.min(110, most), right: side, bottom: Math.min(isSheet() ? 120 : 110, most), left: side };
+};
+
+/* Enquadra todos os apartamentos da cidade, o mais perto possível, sem passar do zoom de CAMERA.
+   Calcula onde cada marcador aparece com o mapa inclinado: o cálculo do Mapbox deixa o mapa longe demais */
+function cityView(k){
+  const cam = CAMERA[k], pins = APARTAMENTOS.filter(a => a.cidade === k);
+  if (!pins.length) return Object.assign({ center:[CIDADES[k].lng, CIDADES[k].lat], padding: noPad() }, cam);
+  const { clientWidth:W, clientHeight:H } = map.getContainer(), safe = safeArea();
+  const rad = Math.PI / 180, sin = Math.sin(-cam.bearing * rad), cos = Math.cos(-cam.bearing * rad);
+  const tilt = Math.sin(cam.pitch * rad), flat = Math.cos(cam.pitch * rad), eye = 1.5 * H; /* distância da câmera no Mapbox */
+  const points = pins.map(a => mapboxgl.MercatorCoordinate.fromLngLat([a.lng, a.lat]));
+  const target = { x: (safe.left - safe.right) / 2, y: (safe.top - safe.bottom) / 2 };
+  const middle = values => (Math.min(...values) + Math.max(...values)) / 2;
+  const size = values => Math.max(...values) - Math.min(...values);
+  let x = middle(points.map(p => p.x)), y = middle(points.map(p => p.y)), zoom = cam.zoom;
+  for (; zoom > 11; zoom -= .05){
+    const world = 512 * 2 ** zoom;
+    let xs, ys;
+    for (let i = 0; i < 12; i++){
+      const seen = points.map(p => {
+        const dx = (p.x - x) * world, dy = (p.y - y) * world;
+        const across = dx * cos - dy * sin, down = dx * sin + dy * cos, near = eye / (eye - down * tilt);
+        return { x: across * near, y: down * flat * near };
+      });
+      xs = seen.map(p => p.x); ys = seen.map(p => p.y);
+      const across = middle(xs) - target.x, down = (middle(ys) - target.y) / flat;
+      x += (across * cos + down * sin) / world;
+      y += (down * cos - across * sin) / world;
+    }
+    if (size(xs) <= W - safe.left - safe.right && size(ys) <= H - safe.top - safe.bottom) break;
+  }
+  return Object.assign({}, cam, { center: new mapboxgl.MercatorCoordinate(x, y).toLngLat(), zoom, padding: noPad() });
+}
 
 /* ---------- viagem pelas nuvens ---------- */
 async function travelTo(key){
@@ -592,10 +665,39 @@ $('travel-btn').addEventListener('click', () => travelTo(otherCity()));
 APARTAMENTOS.forEach((a, i) => {
   const el = document.createElement('div'); el.className = 'pin' + (a.destaque ? ' star' : '');
   el.innerHTML = `<button type="button" aria-label="${a.titulo}"></button><span class="tip">${a.titulo}</span>`;
-  el.querySelector('button').addEventListener('click', e => { e.stopPropagation(); openApt(i); });
-  new mapboxgl.Marker({ element: el, anchor:'center' }).setLngLat([a.lng, a.lat]).addTo(map);
+  el.querySelector('button').addEventListener('click', e => { e.stopPropagation(); openApt(i, e.currentTarget); });
+  a._marker = new mapboxgl.Marker({ element: el, anchor:'center' }).setLngLat([a.lng, a.lat]).addTo(map);
   a._el = el;
 });
+
+/* Marcadores muito juntos se afastam só o bastante para cada um poder ser tocado.
+   De perto, há espaço de sobra e todos ficam no lugar exato. */
+const PIN_GAP = 48;
+function spreadPins(){
+  const pts = APARTAMENTOS.map(a => { const p = map.project([a.lng, a.lat]); return { a, x:p.x, y:p.y, x0:p.x, y0:p.y }; });
+  for (let pass = 0; pass < 8; pass++){
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++){
+      const p = pts[i], q = pts[j];
+      if (p.a.cidade !== q.a.cidade) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+      if (d >= PIN_GAP - .1) continue;
+      const push = (PIN_GAP - d) / 2, ux = d ? dx / d : 1, uy = d ? dy / d : 0;
+      p.x -= ux * push; p.y -= uy * push; q.x += ux * push; q.y += uy * push; moved = true;
+    }
+    if (!moved) break;
+  }
+  /* A tecla Tab só para nos marcadores à vista: focar um que está fora faria a página rolar.
+     Os outros continuam na lista */
+  const { clientWidth:W, clientHeight:H } = map.getContainer();
+  pts.forEach(({ a, x, y, x0, y0 }) => {
+    a._marker.setOffset([x - x0, y - y0]);
+    a._el.querySelector('button').tabIndex = x > 24 && y > 24 && x < W - 24 && y < H - 24 ? 0 : -1;
+  });
+}
+map.on('move', spreadPins);
+map.on('resize', spreadPins);
+spreadPins();
 
 /* ---------- painel ---------- */
 function fillPanel(i){
@@ -613,19 +715,26 @@ function fillPanel(i){
   $('p-count').textContent = `${i+1} / ${APARTAMENTOS.length}`;
 }
 $('p-cta').addEventListener('click', e => { if (e.currentTarget.dataset.empty) e.preventDefault(); });
-async function openApt(i){
+/* Quem abriu a ficha recebe o foco de volta quando ela fecha */
+let opener = null;
+async function openApt(i, from){
   if (busy) return;
+  if (from) opener = from;
   const a = APARTAMENTOS[i];
   if (a.cidade !== currentCity){ await travelTo(a.cidade); }
+  if (app.classList.contains('preview')) return; /* a página voltou para a miniatura durante a viagem */
+  const opening = !panelOpen;
   sel = i; fillPanel(i);
   APARTAMENTOS.forEach((b,n)=> b._el.classList.toggle('active', n===i));
   panelOpen = true; panel.inert = false; panel.classList.add('open'); panel.setAttribute('aria-hidden','false');
   app.classList.add('panel-open'); app.classList.toggle('sheet', isSheet());
+  if (opening) $('p-title').focus({ preventScroll:true });
   hideHint(); map.stop();
   flyPromise({ center:[a.lng, a.lat], zoom: 17.7, pitch: 64, bearing: -28, padding: panelPad(), duration: 3600, curve: 1.5 });
 }
 function closePanel(move = true){
   if (!panelOpen) return;
+  if (opener && panel.contains(document.activeElement) && !app.classList.contains('preview')) opener.focus({ preventScroll:true });
   panelOpen = false; panel.inert = true; panel.classList.remove('open'); panel.setAttribute('aria-hidden','true'); app.classList.remove('panel-open');
   APARTAMENTOS.forEach(b=> b._el.classList.remove('active')); sel = -1;
   if (move) flyPromise({ center: map.getCenter(), zoom: Math.min(map.getZoom(), 16) - 1.2, pitch: 58, padding: noPad(), duration: 1800 });
@@ -635,7 +744,7 @@ $('p-close').addEventListener('click', () => closePanel());
 $('p-prev').addEventListener('click', () => openApt((sel - 1 + APARTAMENTOS.length) % APARTAMENTOS.length));
 $('p-next').addEventListener('click', () => openApt((sel + 1) % APARTAMENTOS.length));
 addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ if (!list.hidden) toggleList(false); else closePanel(); }
+  if (e.key === 'Escape'){ if (!list.hidden){ toggleList(false); listBtn.focus(); } else if (hint.classList.contains('show')) hideHint(); else closePanel(); }
   if (panelOpen && e.key === 'ArrowRight') $('p-next').click();
   if (panelOpen && e.key === 'ArrowLeft') $('p-prev').click();
 });
@@ -649,8 +758,9 @@ list.innerHTML = Object.keys(CIDADES).map(k => {
   return `<h4>${CIDADES[k].nome}</h4>` + items.map(([a,i])=>`<button type="button" data-i="${i}"><b>${a.titulo}</b><span>${a.bairro}</span></button>`).join('');
 }).join('');
 function toggleList(open){ if (open) hideHint(); list.hidden = !open; listBtn.setAttribute('aria-expanded', String(open)); }
-listBtn.addEventListener('click', e => { e.stopPropagation(); toggleList(list.hidden); });
-list.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; toggleList(false); openApt(+b.dataset.i); });
+listBtn.addEventListener('click', e => { e.stopPropagation(); toggleList(list.hidden); if (!list.hidden) list.querySelector('button').focus(); });
+list.addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('.list-wrap')) toggleList(false); });
+list.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; listBtn.focus(); toggleList(false); openApt(+b.dataset.i, listBtn); });
 document.addEventListener('pointerdown', e => { if (!list.hidden && !e.target.closest('.list-wrap')) toggleList(false); });
 
 $('zoom-in').addEventListener('click', () => map.zoomIn({ duration: 500 }));
@@ -668,9 +778,12 @@ hint.classList.toggle('single', !EMBEDDED);
 const [howMove, howTurn] = hint.querySelectorAll('.how');
 howMove.textContent = !TOUCH ? 'Segure o botão esquerdo e arraste' : EMBEDDED ? 'Arraste com dois dedos' : 'Arraste com um dedo';
 howTurn.textContent = TOUCH ? 'Gire com dois dedos' : 'Segure o botão direito e arraste';
-hint.querySelector('small').textContent = `${TOUCH ? 'Toque' : 'Clique'} nos círculos para ver cada apartamento`;
+hint.querySelector('.lead').textContent = `${TOUCH ? 'Toque' : 'Clique'} nos círculos para ver cada apartamento`;
 function showHint(){ hint.classList.add('show'); clearTimeout(hintTimer); hintTimer = setTimeout(hideHint, 9000); }
 function hideHint(){ hint.classList.remove('show'); clearTimeout(hintTimer); }
+$('hint-close').addEventListener('click', () => { listBtn.focus({ preventScroll:true }); hideHint(); });
+/* Com o foco no botão, a dica espera a pessoa fechar */
+$('hint-close').addEventListener('focus', () => clearTimeout(hintTimer));
 /* Some quando a pessoa faz um dos movimentos, e não quando ela só rola a página */
 map.on('dragstart', hideHint);
 map.on('rotatestart', e => { if (e.originalEvent) hideHint(); });
@@ -698,13 +811,25 @@ if (EMBEDDED){
   };
   addEventListener('message', e => {
     if (e.source !== parent) return;
-    if (e.data === 'mapa:miniatura'){ app.classList.add('preview'); hideHint(); toggleList(false); closePanel(false); skipIntro(); }
+    if (e.data === 'mapa:miniatura'){
+      const wasOpen = panelOpen;
+      app.classList.add('preview'); hideHint(); toggleList(false); closePanel(false); skipIntro();
+      if (wasOpen) flyPromise(Object.assign(cityView(currentCity), { duration: 1200 })); /* a miniatura volta a mostrar os marcadores */
+    }
     if (e.data === 'mapa:abrir'){
       skipIntro(); app.classList.remove('preview');
       if (!greeted){ greeted = true; showHint(); }
     }
   });
   parent.postMessage('mapa:pronto', '*');
+  /* Com movimento reduzido, a página não controla o mapa: ele já aparece pronto */
+  if (REDUCED){
+    skipIntro();
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect(); showHint();
+    }, { threshold: .5 }).observe(app);
+  }
 }
 addEventListener('resize', () => { app.classList.toggle('sheet', panelOpen && isSheet()); map.resize(); });
 updateTravelBtn();

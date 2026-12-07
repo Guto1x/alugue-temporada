@@ -4,7 +4,8 @@
   2. Empilha as capas no centro da tela. Com a tela presa, a rolagem leva cada foto até
      o seu cartão; as informações aparecem quando a foto chega. Depois a página segue normal.
 
-  Com movimento reduzido, os cartões já aparecem prontos.
+  Com um cartão por linha, em telas baixas e com movimento reduzido, os cartões já aparecem prontos:
+  nas duas primeiras, não cabem fotos suficientes para dar para ver a pilha se espalhar.
 */
 (() => {
   const section = document.querySelector('.stays');
@@ -17,6 +18,7 @@
   function buildPhotos(card, stay) {
     const track = card.querySelector('.stay-track');
     const status = card.querySelector('.stay-status');
+    const count = card.querySelector('.stay-count');
     const [previous, next] = card.querySelectorAll('.stay-arrow');
     const total = stay.fotos.length;
 
@@ -35,6 +37,7 @@
     if (total < 2) {
       previous.remove();
       next.remove();
+      count.remove();
       track.removeAttribute('tabindex');
       return;
     }
@@ -42,7 +45,10 @@
     // O destino fica guardado para cliques rápidos não se perderem no meio da rolagem
     let index = 0;
     let settle;
+    const showCount = (i) => { count.textContent = `${i + 1} / ${total}`; };
+    showCount(0);
     track.addEventListener('scroll', () => {
+      if (track.clientWidth) showCount(Math.round(track.scrollLeft / track.clientWidth));
       clearTimeout(settle);
       settle = setTimeout(() => { index = Math.round(track.scrollLeft / track.clientWidth); }, 120);
     }, { passive: true });
@@ -65,6 +71,15 @@
     card.querySelectorAll('[data-field]').forEach((element) => {
       element.textContent = stay[element.dataset.field];
     });
+    // A última palavra do nome ganha o destaque inclinado, como no título da abertura
+    const name = card.querySelector('.stay-name');
+    const words = stay.nome.trim().split(/\s+/);
+    if (words.length > 1) {
+      const last = document.createElement('em');
+      last.textContent = words.pop();
+      name.replaceChildren(`${words.join(' ')} `, last);
+    }
+
     card.querySelectorAll('[data-link]').forEach((link) => {
       const address = stay[link.dataset.link];
       if (address) link.href = address;
@@ -81,7 +96,8 @@
 
   /* ---------- Pilha que se espalha ---------- */
 
-  const TRAVEL = 1.5;             // alturas de tela em que a página fica presa
+  const ROOM = matchMedia('(min-width: 1181px) and (min-height: 600px)'); // dois cartões por linha, como no CSS
+  const TRAVEL = 0.8;             // alturas de tela em que a página fica presa
   const SPREAD = [0.06, 0.84];    // parte da rolagem em que as fotos se movem
   const STAGGER = 0.022;          // atraso entre uma foto e outra
   const DETAILS = [0.66, 0.94];   // parte da rolagem em que as informações aparecem
@@ -110,9 +126,24 @@
   let running = false;
   let lastTime = 0;
 
-  section.classList.add('is-piled');
+  // Sem a pilha, os cartões ficam como no HTML
+  function unpile() {
+    travel = 0;
+    progress = null;
+    section.classList.remove('is-piled', 'is-open', 'is-arriving');
+    section.style.removeProperty('--travel');
+    cards.forEach(({ photos, details }) => {
+      photos.removeAttribute('style');
+      details.removeAttribute('style');
+    });
+  }
 
   function measure() {
+    if (!ROOM.matches) {
+      if (travel) unpile();
+      return;
+    }
+    section.classList.add('is-piled');
     const probe = section.querySelector('.stays-screen');
     screen = probe.offsetHeight;
     travel = screen * TRAVEL;
@@ -121,7 +152,7 @@
     // Mede os lugares finais sem as transformações
     cards.forEach(({ photos }) => { photos.style.transform = 'none'; });
     const box = grid.getBoundingClientRect();
-    const size = Math.min(box.width * (box.width <= 760 ? 0.31 : 0.165), screen * 0.33);
+    const size = Math.min(box.width * 0.165, screen * 0.33);
     cards.forEach((card) => {
       const slot = card.photos.getBoundingClientRect();
       card.scale = size / slot.width;
@@ -150,10 +181,20 @@
       details.style.transform = d === 1 ? 'none' : `translateY(${(1 - d) * 28}px)`;
     });
 
-    section.classList.toggle('is-open', now >= DETAILS[1]);
+    section.classList.toggle('is-open', now >= SPREAD[1]); // a última foto chegou: os cartões já aceitam cliques
+
+    // As informações começam a aparecer: o menu pequeno sai da frente dos botões (bar.js)
+    const arriving = now >= DETAILS[0];
+    if (arriving !== section.classList.contains('is-arriving')) {
+      section.classList.toggle('is-arriving', arriving);
+      section.dispatchEvent(new Event('stays:arriving'));
+    }
   }
 
   function frame(time) {
+    if (jumping) { running = false; return; } // jumpTo já desenhou e chama wake no fim
+    // Sem pilha nesta tela, ou fora de vista: para aqui e recomeça na posição certa quando voltar
+    if (!travel || !visible) { running = false; progress = null; return; }
     const dt = Math.min((time - lastTime) / 1000, 0.05);
     lastTime = time;
 
@@ -168,28 +209,56 @@
   }
 
   function wake() {
-    if (running || !visible || !travel) return;
+    if (running || jumping || !visible || !travel) return;
     running = true;
     lastTime = performance.now();
     requestAnimationFrame(frame);
   }
 
+  // Um link leva direto ao resultado. O navegador pode desenhar a tela antes de avisar que rolou,
+  // então a pilha já vai para a posição final no clique, sem repetir a animação
+  let jumping = false;
+
+  function jumpTo(top) {
+    if (!travel) return;
+    const start = scrollY + section.getBoundingClientRect().top;
+    jumping = true;
+    section.classList.add('is-jumping');
+    progress = clamp((Math.min(top, document.documentElement.scrollHeight - innerHeight) - start) / travel);
+    draw(progress);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      jumping = false;
+      section.classList.remove('is-jumping');
+      wake();
+    }));
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) jumpTo(scrollY + target.getBoundingClientRect().top);
+  });
+
   addEventListener('scroll', wake, { passive: true });
 
   // Quem navega pelo teclado chega direto aos cartões abertos
   grid.addEventListener('focusin', () => {
-    if (section.classList.contains('is-open')) return;
+    if (!travel || section.classList.contains('is-open')) return;
     // Espera a rolagem que o próprio navegador faz ao mudar o foco
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const top = section.getBoundingClientRect().top;
       if (-top < travel) scrollTo({ top: scrollY + top + travel, behavior: 'instant' });
       const focused = document.activeElement.getBoundingClientRect();
-      if (focused.bottom > innerHeight) scrollBy({ top: focused.bottom - innerHeight + 24, behavior: 'instant' });
+      const bottom = innerHeight - (document.querySelector('.bar')?.offsetHeight ?? 0) - 36; // acima do menu pequeno
+      if (focused.bottom > bottom) scrollBy({ top: focused.bottom - bottom, behavior: 'instant' });
       progress = null;
       wake();
     }));
   });
 
+  measure(); // já define o fim da pilha, para os links diretos pararem no lugar certo
+  ROOM.addEventListener('change', measure);
   new ResizeObserver(measure).observe(grid);
   new ResizeObserver(measure).observe(section.querySelector('.stays-screen'));
 

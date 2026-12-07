@@ -12,8 +12,10 @@
     3. light  levanta o relevo onde há rastro e calcula luz e sombra
 
   O canvas com data-breaks também quebra conforme a página rola. Nele, a etapa 3 desenha
-  cada pedaço (js/shards.js) com o mesmo mármore, e uma quarta etapa solta névoa pela quebra.
+  cada pedaço (js/shards.js) com o mesmo mármore, e uma quarta etapa acende a luz de fim de tarde atrás das rachaduras.
   Isso só acontece com a classe .is-breaking em .passage, colocada pelo reveal.js.
+  A frase de .passage-words é copiada para uma imagem (letters) e gravada na pedra: cada pedaço leva
+  o trecho de letra que estava nele. As palavras aparecem uma a uma conforme a frase sobe na tela.
 
   O relevo vem de js/marble-relief.js, gerado por tools/relevo_marmore.py.
   Sem WebGL 2, as seções ficam com a cor lisa definida no CSS.
@@ -37,10 +39,17 @@
     to: 0.58,          // quando o último pedaço termina de se soltar
     top: 0.1,          // começo e fim da faixa que racha, em alturas de tela
     bottom: 0.9,       // igual à altura de .passage.is-breaking no CSS
-    size: { desktop: 132, phone: 74 },      // tamanho dos pedaços
-    thickness: { desktop: 74, phone: 42 },  // espessura da pedra
+    size: { desktop: 250, phone: 140 },     // tamanho das placas. Grandes: pedra nobre se abrindo, não demolição
+    thickness: { desktop: 90, phone: 54 },  // espessura da pedra
   };
   const FOLLOW = 0.09;                         // s. Suaviza os saltos da roda do mouse
+  // Luz atrás das rachaduras, na mesma escala da quebra (0 a 1,5)
+  const GLOW_IN = [0.06, 0.34];                // acende enquanto as rachaduras se abrem
+  const GLOW_OUT = [0.04, 0.26];               // depois da primeira placa cair: apaga e mostra a cidade
+  // Frase gravada. Quando o meio dela passa de "show" da tela (0 topo, 1 base), as palavras aparecem
+  // sozinhas em "time" segundos e ficam. Abaixo de "hide", ela se apaga para aparecer de novo
+  const SPELL = { show: 0.82, hide: 1.0, time: 1.3 };
+  const MAX_WORDS = 8;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -226,33 +235,36 @@ ${NOISE}
 
   void main() {
     crack = smoothstep(times.y, times.y + 0.24, progress);
-    float fall = max(progress - times.x, 0.0);
+    float fall = max(progress - times.x, 0.0) * 2.2; // 2.2: as placas caem rápido, quase juntas, e liberam a cidade
     float loose = smoothstep(0.0, 0.12, fall);
     vec2 side = normalize(seed.xy - 0.5);
 
-    // Antes de cair, o pedaço só se mexe um pouco e abre a rachadura. Solto, gira e flutua
+    // Antes de cair, o pedaço só se mexe um pouco e abre a rachadura. Solto, gira devagar e flutua
     float angle = crack * (seed.z - 0.5) * 0.09 * (0.25 + 0.75 * smoothstep(-0.16, 0.0, progress - times.x))
-      + fall * mix(1.6, 5.2, seed.w) * sign(seed.z - 0.5)
+      + fall * mix(0.6, 2.0, seed.w) * sign(seed.z - 0.5)
       + loose * 0.10 * sin(time * 0.55 + seed.x * 6.3);
     vec3 axis = normalize(vec3(seed.x - 0.5, seed.y - 0.5, 0.30 * (seed.w - 0.5)));
     vec3 local = vec3(rest - center, shape.x * thickness);
     vec3 spun = turn(local, axis, angle);
     normal = turn(shape.y < 0.0 ? vec3(wall, 0.0) : vec3(0.0, 0.0, 1.0), axis, angle);
 
-    vec2 move = side * crack * thickness * 0.05;
-    move += screen * vec2((seed.x - 0.5) * 0.65 * fall, 0.10 * fall + (0.55 + 0.5 * seed.y) * fall * fall);
+    vec2 move = side * crack * thickness * 0.08; // a rachadura abre o bastante para a luz passar
+    move += screen * vec2((seed.x - 0.5) * 0.40 * fall, 0.10 * fall + (0.90 + 0.50 * seed.y) * fall * fall);
     move += loose * 7.0 * vec2(sin(time * 0.50 + seed.y * 6.3), cos(time * 0.42 + seed.z * 6.3));
 
-    float distant = fall * (1.1 + 1.5 * seed.z);
+    // Solto, a placa cai e se afasta em direção à cidade: encolhe devagar e se aproxima um pouco de um ponto abaixo dela
+    float distant = fall * (2.4 + 1.8 * seed.z);
     float reduce = 1.0 / (1.0 + distant);
+    vec2 vanish = vec2(mix(center.x, size.x * 0.5, 0.5), center.y + screen * 0.5);
+    vec2 middle = vanish + (center + move - vanish) * mix(1.0, reduce, 0.4);
     // A pedra é vista um pouco de baixo: a espessura aparece na borda inferior
-    vec2 place = rest + (spun.xy * reduce - local.xy) + move;
+    vec2 place = middle + spun.xy * reduce;
     place.y -= spun.z * 0.62 * reduce;
 
     uv = rest / size;
     edge = shape.y;
     deep = -shape.x;
-    away = fall;
+    away = 1.0 - reduce; // 0 no lugar, perto de 1 quando está bem longe
     float layer = (distant * screen - spun.z) / (screen * 4.0);
     isWall = shape.y < 0.0 ? 1.0 : 0.0;
     layer += isWall * 0.0012; // as paredes ficam logo atrás das faces
@@ -266,7 +278,35 @@ ${NOISE}
   in float edge, crack, deep, away;
   flat in float isWall;
   uniform float unit; // espessura da pedra, em pixels
+  uniform float glow; // luz de fim de tarde atrás das rachaduras, de 0 a 1
+  // Frase: r letra, g número da palavra (1 a 8, de 16 em 16), b letra borrada, que dá a forma do corte
+  uniform sampler2D letters;
+  uniform vec4 wordsBox;               // esquerda, topo, largura, altura, em pixels de CSS
+  uniform float wordsShow[${MAX_WORDS}]; // quanto cada palavra já apareceu, de 0 a 1
   ${NOISE}
+  const vec3 WARM = vec3(1.0, 0.82, 0.56);
+  const vec3 PAINT = vec3(0.075, 0.135, 0.14); // a cor do fundo da abertura, um pouco aberta pela pedra
+
+  // Letras gravadas e pintadas. Tudo acontece dentro da letra, para a borda ficar nítida:
+  // a tinta é escura e lisa, e só a borda voltada para a luz ganha um fio claro
+  vec3 engrave(vec3 base) {
+    vec2 local = (uv * size - wordsBox.xy) / wordsBox.zw;
+    if (any(lessThan(local, vec2(0.0))) || any(greaterThan(local, vec2(1.0)))) return base;
+    vec2 cells = vec2(textureSize(letters, 0));
+    int word = int(texelFetch(letters, ivec2(local * cells), 0).g * 255.0 / 16.0 + 0.5) - 1;
+    if (word < 0) return base;
+    float show = wordsShow[min(word, ${MAX_WORDS - 1})];
+    if (show <= 0.0) return base;
+
+    vec2 px = 1.5 / cells;
+    vec4 mark = texture(letters, local);
+    vec2 slope = vec2(texture(letters, local + vec2(px.x, 0.0)).b - texture(letters, local - vec2(px.x, 0.0)).b,
+                      texture(letters, local + vec2(0.0, px.y)).b - texture(letters, local - vec2(0.0, px.y)).b);
+    vec3 cut = normalize(vec3(slope * 9.0, 1.0));
+    float edge = clamp(dot(cut, SUN) / SUN.z - 1.0, 0.0, 0.6);
+    float ink = mark.r * smoothstep(0.0, 1.0, show);
+    return mix(base, PAINT * (1.0 + edge * 1.1), ink);
+  }
 
   void main() {
     float lit = max(dot(normalize(normal), SUN), 0.0) / SUN.z;
@@ -279,44 +319,41 @@ ${NOISE}
       result = vec3(0.845, 0.825, 0.785) * (0.66 + 0.24 * lit) * (0.72 + 0.56 * grain) * (0.90 + 0.20 * flakes);
       result *= mix(vec3(1.12), vec3(0.70, 0.735, 0.76), smoothstep(0.0, 1.0, deep)); // a base reflete o céu
       result += 0.13 * (1.0 - smoothstep(0.0, 0.09, deep));
+      result += WARM * glow * 0.45 * smoothstep(0.2, 1.0, deep); // a luz bate no fundo da parede
     } else {
-      result = marble() * mix(1.0, 0.45 + 0.55 * min(lit, 1.5), min(1.0, crack * 0.6 + away * 4.0));
+      result = engrave(marble()) * mix(1.0, 0.45 + 0.55 * min(lit, 1.5), min(1.0, crack * 0.6 + away * 4.0));
       // Quina lascada: clara de um lado, escura do outro, e a linha da rachadura
       vec2 inward = vec2(dFdx(edge), -dFdy(edge));
       inward /= max(length(inward), 1e-4);
       float bevel = (1.0 - smoothstep(0.0, unit * 0.07, edge)) * crack;
       result *= 1.0 + bevel * (0.10 - 0.32 * dot(inward, SUN.xy));
+      // A rachadura escura acende com a luz que vem de trás, e um brilho leve se espalha pela borda
       float line = 1.0 - smoothstep(0.35, 1.5, max(edge, 0.0) / (0.35 + crack));
-      result = mix(result, vec3(0.33, 0.315, 0.29), line * crack * 0.85);
+      result = mix(result, mix(vec3(0.33, 0.315, 0.29), WARM * 1.08, glow), line * crack * 0.85);
+      result += WARM * 0.22 * glow * crack * (1.0 - smoothstep(0.0, unit * 0.22, max(edge, 0.0)));
     }
 
-    // Longe, o pedaço some nas nuvens
-    float haze = smoothstep(0.10, 0.50, away);
-    result = mix(result, vec3(0.90, 0.915, 0.905), haze * 0.75);
-    float alpha = (1.0 - smoothstep(0.34, 0.62, away)) * smoothstep(0.0, 90.0, gl_FragCoord.y);
+    // Longe, a placa ganha uma sombra leve e só some quando já está pequena. Sem clarear nem ficar transparente antes
+    result *= mix(vec3(1.0), vec3(0.74, 0.72, 0.69), smoothstep(0.2, 0.8, away));
+    float alpha = (1.0 - smoothstep(0.62, 0.78, away)) * smoothstep(0.0, 90.0, gl_FragCoord.y);
     color = vec4(result, 1.0) * alpha;
   }`;
 
-  // Névoa que escapa pela quebra e passa por cima da borda da pedra
-  const MIST = `#version 300 es
+  // Luz de fim de tarde atrás da pedra. Fica embaixo das placas e só aparece pelas rachaduras.
+  // Quando as placas caem, ela se apaga e revela a cidade
+  const GLOW = `#version 300 es
   precision highp float;
   in vec2 uv;
   out vec4 color;
   uniform vec2 size;
-  uniform float front, spread, strength, time;
+  uniform float top, bottom, strength, time;
   ${NOISE}
   void main() {
     vec2 q = uv * size;
-    float near = (q.y - front) / spread;
-    if (near < -1.0 || near > 2.4) { color = vec4(0.0); return; }
-    vec2 p = q / (spread * 1.15) + vec2(0.0, time * 0.035);
-    vec2 bend = vec2(fbm(p * 1.2 + time * 0.02), fbm(p * 1.2 + 9.2 - time * 0.015));
-    float puff = fbm(p * 1.5 + bend * 1.9 + 3.7);
-    float light = clamp(0.5 + (puff - fbm(p * 1.5 + bend * 1.9 + 3.7 + vec2(-0.10, -0.14))) * 2.6, 0.0, 1.0);
-    float body = smoothstep(-0.95, 0.35, near) * (1.0 - smoothstep(0.7, 2.3, near));
-    float alpha = smoothstep(0.44, 0.80, puff + 0.30 * body - 0.08) * body * strength;
-    alpha *= 1.0 - smoothstep(0.86, 1.0, uv.y);
-    color = vec4(mix(vec3(0.80, 0.845, 0.85), vec3(0.995, 0.988, 0.965), light), 1.0) * alpha;
+    float band = smoothstep(top - 20.0, top + 80.0, q.y) * (1.0 - smoothstep(bottom, bottom + 160.0, q.y));
+    float shift = fbm(q / 320.0 + vec2(time * 0.025, 0.0));
+    vec3 light = mix(vec3(1.0, 0.74, 0.44), vec3(1.0, 0.95, 0.84), shift);
+    color = vec4(light, 1.0) * band * strength;
   }`;
 
   const LIGHT_UNIFORMS = ['stone', 'trail', 'relief', 'size', 'trailSize', 'tile', 'depth', 'scale', 'origin', 'quiet'];
@@ -329,10 +366,13 @@ ${NOISE}
     const breaks = canvas.hasAttribute('data-breaks') && section.classList.contains('is-breaking');
     const view = {};
     const surface = { canvas, host, visible: false, brush: null, breaks };
-    let gl, programs, stone, trails, relief, plane, shards;
+    let gl, programs, stone, trails, relief, plane, shards, letters;
     let current = 0;
     let broken = null; // andamento da quebra: 0 inteira, 1 terminada
+    let spelled = null; // andamento da frase: 0 sem palavras, 1 completa
     let clock = 0;
+    const words = breaks ? section.querySelector('.passage-words') : null;
+    const shown = new Float32Array(MAX_WORDS);
 
     function program(source, names, vertex = VERTEX) {
       const item = gl.createProgram();
@@ -406,9 +446,9 @@ ${NOISE}
         stone: program(STONE, ['size', 'density', 'origin']),
         trail: program(TRAIL, ['previous', 'size', 'from', 'to', 'radius', 'press', 'rise', 'fall']),
         light: breaks
-          ? program(SHARD, [...LIGHT_UNIFORMS, 'progress', 'time', 'screen', 'thickness', 'unit'], SHARD_VERTEX)
+          ? program(SHARD, [...LIGHT_UNIFORMS, 'progress', 'time', 'screen', 'thickness', 'unit', 'glow', 'letters', 'wordsBox', 'wordsShow'], SHARD_VERTEX)
           : program(WHOLE, LIGHT_UNIFORMS),
-        mist: breaks && program(MIST, ['size', 'front', 'spread', 'strength', 'time']),
+        glow: breaks && program(GLOW, ['size', 'top', 'bottom', 'strength', 'time']),
       };
 
       // Um triângulo que cobre a tela toda
@@ -440,6 +480,10 @@ ${NOISE}
 
       stone = target([gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE]);
       trails = [target(trailFormat), target(trailFormat)];
+      if (breaks) {
+        letters = texture();
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      }
       surface.ready = true;
       return true;
     };
@@ -462,11 +506,94 @@ ${NOISE}
       return area;
     }
 
+    // Copia a frase para a imagem letters, com cada letra no mesmo lugar em que o HTML a coloca
+    function drawLetters(box, ratio) {
+      const spans = [...words.querySelectorAll('[data-word]')].slice(0, MAX_WORDS);
+      const area = words.getBoundingClientRect();
+      const style = getComputedStyle(words);
+      const size = parseFloat(style.fontSize);
+      const pad = Math.ceil(size * 0.3);
+      const left = area.left - box.left - pad;
+      const top = area.top - box.top - pad;
+      const width = area.width + pad * 2;
+      const height = area.height + pad * 2;
+      const paper = document.createElement('canvas');
+      paper.width = Math.ceil(width * ratio);
+      paper.height = Math.ceil(height * ratio);
+      const ink = paper.getContext('2d');
+      ink.fillStyle = '#000';
+      ink.fillRect(0, 0, paper.width, paper.height);
+      ink.scale(ratio, ratio);
+
+      // A linha de base é a mesma para as duas fontes: é ela que separa as linhas da frase
+      const range = document.createRange();
+      const lines = spans.map((span) => {
+        const look = getComputedStyle(span);
+        ink.font = `${look.fontStyle} ${look.fontWeight} ${look.fontSize} ${look.fontFamily}`;
+        const descent = ink.measureText('Hg').fontBoundingBoxDescent;
+        const rect = span.getBoundingClientRect();
+        return { span, look, descent, rect, line: Math.round(rect.bottom - descent) };
+      });
+
+      // Verde: a área de cada palavra, até o meio do espaço que a separa das vizinhas na mesma linha.
+      // Na altura, uma faixa do tamanho da entrelinha, para não invadir a linha de cima
+      lines.forEach(({ rect, line }, i) => {
+        const before = lines[i - 1] && lines[i - 1].line === line ? (lines[i - 1].rect.right + rect.left) / 2 : rect.left - size * 0.4;
+        const after = lines[i + 1] && lines[i + 1].line === line ? (rect.right + lines[i + 1].rect.left) / 2 : rect.right + size * 0.4;
+        ink.fillStyle = `rgb(0 ${(i + 1) * 16} 0)`;
+        ink.fillRect(before - area.left + pad, line - size * 0.84 - area.top + pad, after - before, size * 1.06);
+      });
+
+      // Vermelho: as letras. Azul: as mesmas letras borradas, desenhadas pela sombra de uma cópia fora da imagem
+      ink.globalCompositeOperation = 'lighter';
+      const blur = size * 0.025;
+      lines.forEach(({ span, look, descent }) => {
+        ink.font = `${look.fontStyle} ${look.fontWeight} ${look.fontSize} ${look.fontFamily}`;
+        const upper = look.textTransform === 'uppercase';
+        const text = span.firstChild;
+        for (let i = 0; i < text.length; i++) {
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const rect = range.getBoundingClientRect();
+          const letter = upper ? text.data[i].toLocaleUpperCase('pt-BR') : text.data[i];
+          const x = rect.left - area.left + pad;
+          const y = rect.bottom - area.top + pad - descent;
+          ink.fillStyle = 'rgb(255 0 0)';
+          ink.fillText(letter, x, y);
+          ink.save();
+          ink.shadowColor = 'rgb(0 0 255)';
+          ink.shadowBlur = blur * 2 * ratio;
+          ink.shadowOffsetX = 100000 * ratio;
+          ink.fillStyle = '#000';
+          ink.fillText(letter, x - 100000, y);
+          ink.restore();
+        }
+      });
+
+      gl.bindTexture(gl.TEXTURE_2D, letters);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, paper);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      view.words = [left, top, width, height];
+      view.count = spans.length;
+    }
+
+    // Muda quando as fontes chegam ou a frase quebra a linha em outro lugar
+    function wordsLayout() {
+      if (!words) return '';
+      return [...words.querySelectorAll('[data-word]')].map((span) => {
+        const rect = span.getBoundingClientRect();
+        return `${Math.round(rect.width)}x${Math.round(rect.height)}`;
+      }).join() + document.fonts.status;
+    }
+
     surface.measure = (origin) => {
       const box = host.getBoundingClientRect();
       const { width, height } = box;
       if (!surface.ready || !width || !height) return;
-      if (width === view.width && height === view.height && origin === view.origin) return;
+      const layout = wordsLayout();
+      if (width === view.width && height === view.height && origin === view.origin && layout === view.layout) return;
+      view.layout = layout;
 
       const tile = window.MARBLE_RELIEF;
       const most = breaks ? MAX_PIXELS_BREAK : MAX_PIXELS;
@@ -500,6 +627,7 @@ ${NOISE}
         gl.uniform1f(at.origin, origin);
       });
       if (breaks) buildShards();
+      if (words) drawLetters(box, ratio);
       render();
       if (canvas.classList.contains('is-ready')) return;
       canvas.classList.add('is-ready');
@@ -530,7 +658,7 @@ ${NOISE}
       gl.bindBuffer(gl.ARRAY_BUFFER, shards.buffer);
       gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
       shards.count = vertices.length / mesh.floats;
-      Object.assign(view, { screen, top, bottom, thickness, release: mesh.release, spread: Math.min(view.width, screen) * 0.36 });
+      Object.assign(view, { screen, top, bottom, thickness, release: mesh.release });
       broken = null;
     }
 
@@ -541,8 +669,24 @@ ${NOISE}
       if (broken === null) broken = goal;
       broken += (goal - broken) * (1 - Math.exp(-dt / FOLLOW));
       if (Math.abs(goal - broken) < 0.0005) broken = goal;
-      // Durante a quebra, os pedaços flutuam e a névoa se move mesmo sem rolar
+      // Durante a quebra, os pedaços flutuam e a luz se move mesmo sem rolar
       surface.alive = broken !== goal || (broken > 0.03 && scrolled < BREAK.bottom + 0.6);
+      if (words) spell(dt);
+    }
+
+    // As palavras aparecem uma a uma, no próprio ritmo: parar de rolar nunca deixa uma palavra pela metade
+    function spell(dt) {
+      const [, top, , height] = view.words;
+      const middle = (host.getBoundingClientRect().top + top + height / 2) / innerHeight;
+      if (spelled === null) spelled = middle < SPELL.show ? 1 : 0; // chegou pelo link ou recarregou ali
+      const goal = middle < SPELL.show ? 1 : middle > SPELL.hide ? 0 : Math.round(spelled);
+      spelled = goal > spelled ? Math.min(goal, spelled + dt / SPELL.time) : Math.max(goal, spelled - dt / 0.4);
+      if (spelled !== goal) surface.alive = true;
+      const gap = 0.55 / Math.max(1, view.count - 1);
+      for (let i = 0; i < MAX_WORDS; i++) {
+        const t = Math.min(1, Math.max(0, (spelled - i * gap) / 0.45));
+        shown[i] = t * t * (3 - 2 * t);
+      }
     }
 
     function drawShards() {
@@ -551,32 +695,38 @@ ${NOISE}
       gl.viewport(0, 0, view.pixelWidth, view.pixelHeight);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
+
+      // Primeiro tempo: as rachaduras se abrem e a luz acende. Segundo: as placas caem juntas e ela se apaga
+      const [start] = view.release;
+      const glow = Math.min(1, Math.max(0, (now - GLOW_IN[0]) / (GLOW_IN[1] - GLOW_IN[0])))
+        * (1 - Math.min(1, Math.max(0, (now - start - GLOW_OUT[0]) / (GLOW_OUT[1] - GLOW_OUT[0]))));
+      if (glow > 0) {
+        pass(programs.glow, null, view.pixelWidth, view.pixelHeight, (at) => {
+          gl.uniform2f(at.size, view.width, view.height);
+          gl.uniform1f(at.top, view.top);
+          gl.uniform1f(at.bottom, view.bottom);
+          gl.uniform1f(at.strength, glow * 0.92);
+          gl.uniform1f(at.time, clock);
+        });
+      }
+      gl.enable(gl.DEPTH_TEST);
 
       gl.useProgram(programs.light.item);
       gl.bindVertexArray(shards.array);
       lightUniforms(programs.light.at);
+      bind(3, letters, programs.light.at.letters);
+      if (view.words) gl.uniform4f(programs.light.at.wordsBox, ...view.words);
+      else gl.uniform4f(programs.light.at.wordsBox, -9999, -9999, 1, 1);
+      gl.uniform1fv(programs.light.at.wordsShow, shown);
       gl.uniform1f(programs.light.at.progress, now);
       gl.uniform1f(programs.light.at.time, clock);
       gl.uniform1f(programs.light.at.screen, view.screen);
       gl.uniform1f(programs.light.at.thickness, view.thickness);
       gl.uniform1f(programs.light.at.unit, view.thickness);
+      gl.uniform1f(programs.light.at.glow, glow);
       gl.drawArrays(gl.TRIANGLES, 0, shards.count);
       gl.disable(gl.DEPTH_TEST);
-
-      const [start, end] = view.release;
-      const reached = Math.min(1, Math.max(0, (now - start) / (end - start)));
-      const strength = Math.min(1, Math.max(0, (now - 0.02) / 0.22));
-      if (strength > 0) {
-        pass(programs.mist, null, view.pixelWidth, view.pixelHeight, (at) => {
-          gl.uniform2f(at.size, view.width, view.height);
-          gl.uniform1f(at.front, view.bottom + (view.top + (view.bottom - view.top) * 0.36 - view.bottom) * reached);
-          gl.uniform1f(at.spread, view.spread);
-          gl.uniform1f(at.strength, strength);
-          gl.uniform1f(at.time, clock);
-        });
-      }
       gl.disable(gl.BLEND);
     }
 

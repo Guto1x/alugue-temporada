@@ -1,13 +1,18 @@
 /*
-  Cena que fica embaixo do mármore: descida das nuvens até a praia, fotos dos apartamentos e mapa.
+  Cena que fica embaixo do mármore: vídeo da cidade, fotos dos apartamentos e mapa.
 
   A tela fica presa antes de o mármore começar a quebrar. O mármore continua subindo
   por cima dela, com as fotos curvas, e revela esta cena pela quebra (marble.js):
-    1. a descida: atravessa as nuvens e chega perto da praia (descent.js)
-    2. o título e as fotos dos apartamentos sobem, em volta da miniatura do mapa
+    1. o vídeo da cidade no fim de tarde, que se aproxima devagar enquanto se rola
+    2. o vídeo escurece, e o título e as fotos dos apartamentos sobem em volta da miniatura do mapa
     3. as fotos saem pelos lados e a miniatura cresce. É o mapa de verdade, reduzido
     4. com o mapa aberto, aparecem os botões dele (o mapa.html recebe os avisos "mapa:...")
 
+  O vídeo fica fixo na tela até os cartões (stays.js). No computador, a pilha de fotos passa
+  por cima dele, e a cor de fundo volta quando os cartões se abrem. Sem a pilha (celular e
+  tablet), os cartões sobem por cima dele, como uma página.
+
+  O vídeo e a foto parada ficam em assets/video/. Origem e cortes: assets/video/origem.txt.
   As fotos pequenas são as capas de js/apartamentos.js.
   Sem JavaScript, ou com movimento reduzido, aparecem só o título e o mapa, parados.
 */
@@ -17,12 +22,20 @@
   if (!section || !passage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Momentos da rolagem. Cada unidade equivale a uma altura de tela
-  const ARRIVE = [2.1, 3.0];     // o título e as fotos sobem. A descida termina junto (descent.js)
-  const LEAVE = [3.3, 3.9];      // as fotos saem pelos lados
-  const GROW = [3.4, 4.25];     // a miniatura do mapa cresce
-  const PLAIN = [3.65, 4.2];     // atrás do mapa, a praia vira a cor de fundo dos apartamentos
-  const LENGTH = 4.85;           // quanto tempo a tela fica presa
+  const ARRIVE = [1.6, 2.5];     // o título e as fotos sobem
+  const LEAVE = [2.8, 3.4];      // as fotos saem pelos lados
+  const GROW = [2.9, 3.75];      // a miniatura do mapa cresce
+  const LENGTH = 4.35;           // quanto tempo a tela fica presa. Mudou? Ajuste o #destinos no CSS
   const FOLLOW = 0.09;           // s. Suaviza os saltos da roda do mouse
+
+  // Vídeo
+  const SAND = [0.5, 0.72];      // parte da pilha dos cartões em que o fundo vira areia. Curta: no meio, a mistura fica cinza
+  const SHADE = [-0.2, 0.3];     // em volta de ARRIVE[0]: quando o vídeo escurece (as fotos chegam em ARRIVE[0])
+  const PUSH = 1.14;             // zoom do vídeo quando o mármore abre. Diminui até 1 enquanto se rola
+  const CLIPS = {
+    wide: { name: 'cidade-1920', av1: 'av01.0.08M.08' },
+    tall: { name: 'cidade-720', av1: 'av01.0.05M.08' },
+  };
 
   // Fotos pequenas: centro (x, y) e largura em partes da tela, proporção e inclinação em graus.
   // A ordem é a dos apartamentos
@@ -54,6 +67,9 @@
 
   const stage = section.querySelector('.reveal-stage');
   const sky = section.querySelector('.reveal-sky');
+  const video = sky.querySelector('video');
+  const shade = sky.querySelector('.reveal-shade');
+  const stays = document.querySelector('.stays');
   const collage = section.querySelector('.reveal-collage');
   const title = section.querySelector('.reveal-title');
   const slot = section.querySelector('.reveal-slot');
@@ -86,14 +102,40 @@
 
   /* ---------- Medidas ---------- */
 
-  let descent = null;
-  let lane = null;   // coluna do título, sem guarda-sóis atrás
-  let quality = 1;   // diminui se o aparelho não acompanhar
   let width = 0;
   let height = 0;
   let home = null;   // lugar da miniatura no meio das fotos
   let full = null;   // lugar do mapa aberto
   let focus = FOCUS.wide;
+
+  /* ---------- Vídeo ---------- */
+
+  let clip = null;   // 'wide' ou 'tall': o vídeo em pé serve para telas em pé
+  let filmOn = false;
+  let prepared = false; // o vídeo só começa a baixar quando a cena está perto
+
+  video.muted = true; // garante o toque automático, mesmo que o HTML mude
+  video.disablePictureInPicture = true;
+
+  // Escolhe o arquivo do formato da tela. Com economia de dados, fica só a foto
+  function pickClip(layout) {
+    if (!prepared || clip === layout) return;
+    clip = layout;
+    const { name, av1 } = CLIPS[layout];
+    video.poster = `assets/video/${name}.webp`;
+    if (navigator.connection?.saveData) return;
+    const modern = video.canPlayType(`video/mp4; codecs="${av1}"`);
+    video.src = `assets/video/${name}.${modern ? 'av1' : 'h264'}.mp4`;
+    filmOn = false;
+  }
+
+  // Toca só enquanto aparece. Se o navegador não deixar tocar, fica a foto
+  function film(on) {
+    if (on === filmOn) return;
+    filmOn = on;
+    if (on) video.play().catch(() => {});
+    else video.pause();
+  }
 
   function measure() {
     width = stage.clientWidth;
@@ -101,6 +143,7 @@
     if (!width || !height) return;
 
     const layout = width / height < 0.9 ? 'tall' : 'wide';
+    pickClip(layout);
     // Quando a altura é pouca para a largura, as fotos encolhem para não cobrir as vizinhas
     const unit = Math.min(width, height * (layout === 'tall' ? 0.53 : 2.15));
     items.forEach((item) => {
@@ -121,9 +164,6 @@
     focus = FOCUS[layout];
     home = { x: slot.offsetLeft, y: slot.offsetTop, w: slot.offsetWidth, h: slot.offsetHeight };
     full = { x: map.offsetLeft, y: map.offsetTop, w: map.offsetWidth, h: map.offsetHeight };
-
-    lane = { left: title.offsetLeft, right: title.offsetLeft + title.offsetWidth };
-    if (descent) descent.resize(width, height, lane, quality);
     progress = null;
     wake();
   }
@@ -151,14 +191,11 @@
 
   /* ---------- Desenho ---------- */
 
-  function draw(now, time) {
-    const plain = smooth(between(now, PLAIN));
-    if (descent) {
-      sky.style.visibility = plain < 1 ? 'visible' : 'hidden'; // depois, vale a cor de fundo
-      if (now > -0.6) descent.draw(now, time, plain);
-    } else {
-      sky.style.opacity = 1 - smooth(between(now, [0.3, ARRIVE[0]]));
-    }
+  function draw(now) {
+    // O vídeo se aproxima e escurece quando as fotos chegam. Quando aparece e quando toca fica com backdrop()
+    shade.style.opacity = smooth(between(now, [ARRIVE[0] + SHADE[0], ARRIVE[0] + SHADE[1]]));
+    const zoom = mix(PUSH, 1, 1 - (1 - between(now, [-0.6, ARRIVE[1]])) ** 2);
+    video.style.transform = `scale(${zoom})`;
 
     // As fotos sobem na velocidade da página e param no lugar
     const lift = (1 - between(now, ARRIVE)) * (ARRIVE[1] - ARRIVE[0]) * height;
@@ -188,7 +225,7 @@
     map.style.opacity = smooth(between(now, [ARRIVE[0] + 0.14, ARRIVE[0] + 0.56]));
     map.style.clipPath = `inset(${y}px ${full.w - x - w}px ${full.h - y - h}px ${x}px round ${round}px)`;
 
-    // Sombra da miniatura na areia, que some quando ela começa a crescer
+    // Sombra da miniatura, que some quando ela começa a crescer
     slot.style.transform = `translateY(${lift}px)`;
     slot.style.opacity = map.style.opacity * (1 - between(t, [0, 0.12]));
 
@@ -214,35 +251,19 @@
   let visible = false;
   let running = false;
   let lastTime = 0;
-  let clock = 0;
 
   function frame(time) {
     const dt = Math.min((time - lastTime) / 1000, 0.05);
     lastTime = time;
-    clock += dt;
 
     const goal = Math.min(LENGTH, Math.max(-1, -section.getBoundingClientRect().top / height));
     if (progress === null) progress = goal;
     progress += (goal - progress) * (1 - Math.exp(-dt / FOLLOW));
     if (Math.abs(goal - progress) < 0.0005) progress = goal;
-    draw(progress, clock);
+    draw(progress);
 
-    // As nuvens e o mar se movem sozinhos enquanto aparecem
-    const drifting = descent && progress > -0.4 && progress < PLAIN[1];
-    if (drifting) checkSpeed(dt);
-    running = visible && (progress !== goal || drifting);
+    running = visible && progress !== goal;
     if (running) requestAnimationFrame(frame);
-  }
-
-  let slow = 0;
-
-  // Vários quadros lentos seguidos: desenha o fundo com menos pontos
-  function checkSpeed(dt) {
-    slow = dt > 0.024 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow < 24 || quality < 0.6) return;
-    slow = 0;
-    quality *= 0.75;
-    descent.resize(width, height, lane, quality);
   }
 
   function wake() {
@@ -268,13 +289,57 @@
   resize.observe(title);
   resize.observe(map);
 
-  // Prepara o céu e baixa as fotos antes de a cena chegar
+  // Baixa as fotos antes de a cena chegar
   new IntersectionObserver((entries, observer) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
-    descent = window.createDescent(...sky.querySelectorAll('canvas'));
-    sky.classList.toggle('is-ready', !!descent);
     section.querySelectorAll('img, iframe').forEach((item) => { item.loading = 'eager'; });
     measure();
   }, { rootMargin: '100% 0px' }).observe(section);
+
+  /* ---------- Vídeo: quando baixa, aparece e toca ---------- */
+
+  {
+    // Só começa a baixar quando a pessoa já rolou um pouco, para não pesar na abertura.
+    // Chegando direto aos cartões por um link, ele baixa ali
+    const early = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      early.disconnect();
+      prepared = true;
+      measure(); // escolhe o arquivo do formato da tela
+    });
+    early.observe(section);
+    if (stays) early.observe(stays);
+
+    // O vídeo fica fixo na tela, da cena até os cartões. Aparece e toca só enquanto não está coberto
+    let queued = false;
+    const backdrop = () => {
+      queued = false;
+      const now = -section.getBoundingClientRect().top / innerHeight;
+      let covered = false;
+      if (stays) {
+        const top = stays.getBoundingClientRect().top;
+        const pile = parseFloat(stays.style.getPropertyValue('--travel')) || 0;
+        if (pile && stays.classList.contains('is-piled')) {
+          const sand = smooth(between(-top / pile, SAND));
+          stays.style.setProperty('--sand-in', sand.toFixed(3));
+          covered = sand >= 1;
+        } else {
+          covered = top < 1; // sem a pilha, a seção dos cartões tem fundo e sobe por cima. Um link para a menos de 1px
+        }
+      }
+      const showing = now > -1 && !covered;
+      sky.style.visibility = showing ? 'visible' : 'hidden';
+      film(showing && document.visibilityState === 'visible');
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(backdrop);
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    document.addEventListener('visibilitychange', queue);
+    queue();
+  }
 })();

@@ -23,11 +23,14 @@
     })(document.documentElement);
   </script>
   <script src="js/intro.js" defer></script>
+  <script src="js/sea-mask.js" defer></script>
+  <script src="js/curtains-map.js" defer></script>
+  <script src="js/sea.js" defer></script>
   <script src="js/menu.js" defer></script>
+  <script src="js/bar.js" defer></script>
   <script src="js/gallery.js" defer></script>
   <script src="js/shards.js" defer></script>
   <script src="js/apartamentos.js" defer></script>
-  <script src="js/descent.js" defer></script>
   <script src="js/reveal.js" defer></script>
   <script src="js/marble.js" defer></script>
   <script src="js/stays.js" defer></script>
@@ -40,8 +43,18 @@
     <span class="intro-word brand-type" data-word="temporada">TEMPORADA</span>
   </div>
 
+  <!-- Atalhos que aparecem depois da tela inicial (bar.js) -->
+  <nav class="bar" aria-label="Atalhos">
+    <a class="bar-logo brand-type" href="#inicio" aria-label="Aluguel Temporada, voltar ao início">
+      <span>ALUGUEL</span>
+      <span>TEMPORADA</span>
+    </a>
+    <a class="bar-link" href="#imoveis" data-quiet>Apartamentos</a>
+    <a class="bar-link" href="#destinos">Mapa</a>
+  </nav>
+
   <main>
-  <div class="hero">
+  <div class="hero" id="inicio">
     <div class="hero-media">
       <img class="hero-photo"
            src="assets/img/sala.webp"
@@ -49,6 +62,7 @@
            sizes="max(100vw, 134svh)"
            width="2400" height="1800" fetchpriority="high"
            alt="Sala ampla com sofá, mesa de jantar e janelas de frente para o mar">
+      <canvas class="hero-sea" aria-hidden="true"></canvas>
       <div class="hero-shade"></div>
       <div class="hero-veil"></div>
     </div>
@@ -58,6 +72,10 @@
         <span data-dock="aluguel">ALUGUEL</span>
         <span data-dock="temporada">TEMPORADA</span>
       </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu" data-fade>
+        <span></span><span></span>
+      </button>
 
       <nav class="nav" id="menu" aria-label="Principal" data-fade>
         <a href="#imoveis">Imóveis</a>
@@ -81,10 +99,6 @@
       </div>
 
       <a class="button button-small" href="#reservar" data-fade>Reservar</a>
-
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu" data-fade>
-        <span></span><span></span>
-      </button>
     </header>
 
     <div class="hero-content">
@@ -134,18 +148,29 @@
     </div>
   </section>
 
-  <!-- Fim do mármore: quebra e sobe por cima da próxima cena. data-breaks liga a quebra no marble.js -->
-  <div class="passage" aria-hidden="true">
-    <div class="passage-stone"><canvas class="marble" data-breaks></canvas></div>
+  <!-- Fim do mármore: quebra e sobe por cima da próxima cena. data-breaks liga a quebra no marble.js.
+       A frase fica gravada na pedra: o marble.js copia as letras (data-word) para o mármore, e elas quebram junto -->
+  <div class="passage">
+    <div class="passage-stone" aria-hidden="true"><canvas class="marble" data-breaks></canvas></div>
+    <p class="passage-words" data-quiet>
+      <span class="passage-line"><span data-word>Escolhemos</span> <span data-word>cada</span> <span data-word>apartamento.</span></span>
+      <span class="passage-line"><em data-word>Cuidamos</em> <span data-word>de</span> <span data-word>cada</span> <span data-word>estadia.</span></span>
+    </p>
   </div>
 
-  <!-- Descida das nuvens até a praia (descent.js), fotos dos apartamentos e mapa (reveal.js). O mapa fica em mapa.html -->
+  <!-- Só aparece para quem navega pelo teclado: o mapa ainda está fechado neste ponto da página -->
+  <a class="map-skip" href="#destinos">Explorar o mapa</a>
+
+  <!-- Vídeo da cidade, fotos dos apartamentos e mapa (reveal.js). O mapa fica em mapa.html.
+       O reveal.js escolhe o arquivo do vídeo pelo formato da tela, quando a pessoa começa a rolar -->
   <section class="reveal" aria-labelledby="reveal-title">
-    <span class="reveal-anchor" id="imoveis"></span>
     <span class="reveal-anchor" id="destinos"></span>
 
     <div class="reveal-stage">
-      <div class="reveal-sky" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+      <div class="reveal-sky" aria-hidden="true">
+        <video class="reveal-video" muted loop playsinline preload="auto" disablepictureinpicture></video>
+        <div class="reveal-shade"></div>
+      </div>
       <div class="reveal-collage" aria-hidden="true"></div>
       <h2 class="reveal-title" id="reveal-title">Apartamentos<br>disponíveis</h2>
       <div class="reveal-slot" aria-hidden="true"></div>
@@ -158,7 +183,10 @@
   </section>
 
   <!-- Os dados dos cartões ficam em js/apartamentos.js -->
-  <section class="stays" id="apartamentos" aria-label="Apartamentos disponíveis">
+  <section class="stays" aria-label="Apartamentos disponíveis">
+    <!-- Os links param aqui, depois da pilha, com os cartões já abertos -->
+    <span class="stays-anchor" id="imoveis"></span>
+    <span class="stays-anchor" id="apartamentos"></span>
     <div class="stays-screen" aria-hidden="true"></div>
     <ul class="stays-grid"></ul>
   </section>
@@ -171,6 +199,7 @@
         <p class="stay-price"><span data-field="preco"></span> /noite</p>
         <button class="stay-arrow stay-previous" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
         <button class="stay-arrow stay-next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        <span class="stay-count" aria-hidden="true"></span>
         <span class="stay-status visually-hidden" aria-live="polite"></span>
       </div>
 
@@ -185,8 +214,8 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.7 7-12a7 7 0 0 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-field="endereco"></span></li>
         </ul>
         <div class="stay-actions">
-          <a class="pill-button pill-button-solid" data-link="reservar">Reservar</a>
-          <a class="pill-button" data-link="detalhes">Saiba mais</a>
+          <a class="stay-button stay-button-solid" data-link="reservar">Reservar</a>
+          <a class="stay-button" data-link="detalhes">Saiba mais</a>
         </div>
       </div>
     </li>
