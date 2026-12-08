@@ -9,8 +9,10 @@
   // Formato da faixa para cada largura de tela
   function shape(width) {
     const phone = width <= 760;
-    const card = phone ? width * 0.56 : Math.max(220, width * 0.179);
-    return { phone, card, center: card * (phone ? 1.05 : 0.745), curve: phone ? 0.5 : 0.88 };
+    // No celular: fotos menores e curva mais suave, e a foto não estica (stretch: false).
+    // A curva mostra mais da foto, em vez de puxá-la para cima e para baixo
+    const card = phone ? width * 0.43 : Math.max(220, width * 0.179);
+    return { phone, card, center: card * (phone ? 1.22 : 0.745), curve: phone ? 0.26 : 0.88, stretch: !phone };
   }
 
   const gallery = document.querySelector('.gallery-strip');
@@ -50,7 +52,7 @@
   function measure() {
     const width = gallery.clientWidth;
     if (!width) return;
-    const { phone, card, center, curve } = shape(width);
+    const { phone, card, center, curve, stretch } = shape(width);
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const gap = phone ? 10 : Math.max(10, width * 0.0074);
     const pitch = card + gap;
@@ -62,6 +64,7 @@
       width, dpr, card, gap, pitch,
       center,
       curve,
+      stretch,
       radius: 5,
     });
     view.height = Math.ceil(heightAt(0)) + 2;
@@ -85,7 +88,8 @@
     if (!view.width || !image.complete || !image.naturalWidth) return;
     const texture = document.createElement('canvas');
     texture.width = Math.round(view.card * view.dpr);
-    texture.height = Math.round(view.center * 1.12 * view.dpr);
+    // Sem esticar, a foto precisa cobrir a altura das pontas
+    texture.height = Math.round((view.stretch ? view.center * 1.12 : view.height) * view.dpr);
 
     // Preenche a área toda, cortando o excesso
     const scale = Math.max(texture.width / image.naturalWidth, texture.height / image.naturalHeight);
@@ -145,7 +149,8 @@
     for (let x = start; x < end; x += slice) {
       const sliceHeight = heightAt((x + slice / 2) / dpr) * dpr + 2;
       const sourceX = clamp(x - left * dpr, 0, texture.width - slice);
-      ctx.drawImage(texture, sourceX, 0, slice, texture.height,
+      const sourceHeight = view.stretch ? texture.height : Math.min(texture.height, sliceHeight);
+      ctx.drawImage(texture, sourceX, (texture.height - sourceHeight) / 2, slice, sourceHeight,
         x, middle - sliceHeight / 2, slice, sliceHeight);
     }
     ctx.restore();
