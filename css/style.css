@@ -657,8 +657,8 @@ main { isolation: isolate; }
   margin-top: calc(100svh * -1.3);
 }
 
-/* 3.95 = LENGTH do reveal.js (4.35) menos 0.4: o link para no mapa já aberto */
-.is-pinned #destinos { top: calc(100lvh * 3.95); bottom: auto; }
+/* 3.45 = LENGTH do reveal.js (3.85) menos 0.4: o link para no mapa já aberto */
+.is-pinned #destinos { top: calc(100lvh * 3.45); bottom: auto; }
 
 .is-pinned .reveal-stage {
   --margin: clamp(8px, 0.9vw, 18px);

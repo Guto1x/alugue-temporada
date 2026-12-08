@@ -22,10 +22,10 @@
   if (!section || !passage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Momentos da rolagem. Cada unidade equivale a uma altura de tela
-  const ARRIVE = [1.6, 2.5];     // o título e as fotos sobem
-  const LEAVE = [2.8, 3.4];      // as fotos saem pelos lados
-  const GROW = [2.9, 3.75];      // a miniatura do mapa cresce
-  const LENGTH = 4.35;           // quanto tempo a tela fica presa. Mudou? Ajuste o #destinos no CSS
+  const ARRIVE = [1.1, 2.0];     // o título e as fotos sobem
+  const LEAVE = [2.3, 2.9];      // as fotos saem pelos lados
+  const GROW = [2.4, 3.25];      // a miniatura do mapa cresce
+  const LENGTH = 3.85;           // quanto tempo a tela fica presa. Mudou? Ajuste o #destinos no CSS
   const FOLLOW = 0.09;           // s. Suaviza os saltos da roda do mouse
 
   // Vídeo
